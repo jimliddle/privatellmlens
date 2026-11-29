@@ -1,6 +1,6 @@
 # PrivateLLMLens
 
-Current release: **2.6.0**
+Current release: **2.6.1**
 
 PrivateLLMLens is a single file browser interface for local Ollama, llama.cpp and optional in browser WebGPU models. It is deliberately a single page for portability and ease of use, and it works on desktop and on Android with Termux. There is no application server: the page talks straight to your model server.
 
@@ -194,7 +194,7 @@ No document text and no question is sent to any outside service for this.
 
 ### Long files in the cloud
 
-**Long Context** is a separate option that sends whole files to Google's Gemini. It needs a Gemini API key and is only used when you tick it for a prompt.
+**Long Context** is a separate option that sends whole files to Google's Gemini 3.8 Flash. It needs a Gemini API key and is only used when you tick it for a prompt.
 
 ### Safety
 
@@ -265,7 +265,7 @@ All of these are optional. Each needs its own API key, entered in Settings, and 
 | **Web Research** | Up to three Tavily searches, then your local model writes the answer with sources | The search queries |
 | **Perplexity** | Perplexity answers the prompt | The prompt |
 | **Generate Image** | OpenAI creates an image | The prompt |
-| **Long Context** | Gemini reads whole files | The prompt and the files |
+| **Long Context** | Gemini 3.8 Flash reads whole files | The prompt and the files |
 
 API keys are stored encrypted in the browser. They are never included in exports or backups.
 

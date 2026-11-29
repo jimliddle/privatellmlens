@@ -43,7 +43,7 @@
 - If the worker, WebAssembly runtime, embedding model or semantic inference is unavailable, document retrieval automatically falls back to local BM25.
 - Retrieved passages preserve page, slide or line provenance and can be opened in an exact source-passage viewer.
 - **Images** — converted to Base64 and sent to compatible local vision models.
-- **Long Context mode** — explicitly sends full files to Gemini Flash. Requires a Gemini API key and remains separate from the private local document workspace.
+- **Long Context mode** — explicitly sends full files to Gemini 3.8 Flash (`gemini-3.8-flash`). Requires a Gemini API key and remains separate from the private local document workspace.
 - Output is sanitised using DOMPurify.
 
 ---
