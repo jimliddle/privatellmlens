@@ -9,7 +9,7 @@
        model output or document text cannot pull in or beacon to another site.
        connect-src stays open because the Ollama endpoint is user-configurable. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' http: https: data: blob:; manifest-src 'self' blob: data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="application-version" content="2.6.0">
+  <meta name="application-version" content="2.6.1">
   <meta name="theme-color" content="#111827">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3892,7 +3892,7 @@ return He}()
           </div>
           <div class="option-group">
             <input type="checkbox" id="longContextCheckbox">
-            <label for="longContextCheckbox" title="Send entire file to Gemini Flash for processing in a single prompt (requires Gemini API key in Settings)">Long Context</label>
+            <label for="longContextCheckbox" title="Send the entire file to Gemini 3.8 Flash in a single prompt (requires a Gemini API key in Settings)">Long Context</label>
           </div>
           </div>
           <div id="modelPanel" class="mobile-sheet" role="dialog" aria-label="Model controls">
@@ -4422,6 +4422,39 @@ return He}()
     // CONFIGURATION & GLOBAL STATE
     // ============================================
     const PERPLEXITY_ENDPOINT = "https://api.perplexity.ai/chat/completions";
+
+    // Long Context sends whole files to Google's Gemini. Google retires Flash
+    // models often, so the model is named once here. gemini-3.8-flash is the
+    // stable Flash model Google recommends for new projects as of November 2026.
+    // It thinks before answering by default, and Google advises leaving
+    // temperature, top_p and top_k unset, so none are sent.
+    const GEMINI_LONG_CONTEXT_MODEL = "gemini-3.8-flash";
+    const GEMINI_LONG_CONTEXT_LABEL = "Gemini 3.8 Flash";
+
+    function geminiEndpoint(model) {
+      return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    }
+
+    // A reply can arrive in several text parts, and thinking models can add parts
+    // that carry their reasoning or a signature rather than the answer.
+    function geminiReplyText(data) {
+      const parts = data?.candidates?.[0]?.content?.parts;
+      if (!Array.isArray(parts)) return "";
+      return parts.filter(part => typeof part?.text === "string" && part.thought !== true).map(part => part.text).join("");
+    }
+
+    function describeGeminiError(status, body) {
+      let detail = String(body || "").trim();
+      try { detail = JSON.parse(detail)?.error?.message || detail; } catch (_) {}
+      detail = detail.slice(0, 400);
+      if (status === 404 || /not found|no longer available|is not supported|deprecated/i.test(detail)) {
+        return `Gemini could not use the model ${GEMINI_LONG_CONTEXT_MODEL}. Google may have retired it; check for an updated copy of PrivateLLMLens. (${detail || status})`;
+      }
+      if ((status === 400 && /api key/i.test(detail)) || status === 401 || status === 403) {
+        return `Gemini refused the API key. Check the Gemini key in Settings. (${detail || status})`;
+      }
+      return `Gemini API error ${status}: ${detail}`;
+    }
     let OLLAMA_ENDPOINT = "http://localhost:11434/api/chat";
     let OLLAMA_TAGS = "http://localhost:11434/api/tags";
     const LLAMA_CPP_ENDPOINT = "http://127.0.0.1:8080/v1/chat/completions";
@@ -10375,7 +10408,7 @@ JSON array:` }],
             throw new Error("Please set your Gemini API key in Settings");
           }
 
-          modelUsed = "gemini-2.5-flash";
+          modelUsed = GEMINI_LONG_CONTEXT_MODEL;
 
           setProcessingLabel(placeholder, "Reading file");
 
@@ -10394,23 +10427,22 @@ JSON array:` }],
             fullPrompt += `\n\n--- BEGIN UNTRUSTED FILE: ${att.fileName} ---\n${fullContent}\n--- END UNTRUSTED FILE: ${att.fileName} ---`;
           }
 
-          setProcessingLabel(placeholder, "Thinking", "Gemini Flash");
+          setProcessingLabel(placeholder, "Thinking", GEMINI_LONG_CONTEXT_LABEL);
 
-          const geminiEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
-          const geminiResponse = await awaitForRequest(requestContext, (fetchForRequest(requestController, geminiEndpoint, {
+          const geminiResponse = await awaitForRequest(requestContext, (fetchForRequest(requestController, geminiEndpoint(GEMINI_LONG_CONTEXT_MODEL), {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": geminiApiKey },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: fullPrompt }] }]
+              contents: [{ role: "user", parts: [{ text: fullPrompt }] }]
             })
           })));
 
           if (!geminiResponse.ok) {
-            throw new Error(`Gemini API error: ${await awaitForRequest(requestContext, (geminiResponse.text()))}`);
+            throw new Error(describeGeminiError(geminiResponse.status, await awaitForRequest(requestContext, (geminiResponse.text()))));
           }
 
           const geminiData = await awaitForRequest(requestContext, (geminiResponse.json()));
-          finalReply = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || "No response from Gemini";
+          finalReply = geminiReplyText(geminiData) || "No response from Gemini";
 
         } else {
           // Ollama (with streaming, context, and optional Tavily / agent loop)

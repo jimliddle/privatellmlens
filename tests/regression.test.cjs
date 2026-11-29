@@ -1121,3 +1121,47 @@ test('the waiting line gives the prompt size, the expected time and where the mo
   assert.equal(app.run('describeDuration(2)'), 'a few seconds');
   assert.equal(app.run('describeDuration(7200)'), 'about 2.0 hours');
 });
+
+// ---- Long Context uses a current Gemini model (2.6.1) ----
+
+test('Long Context sends the whole file to the current Gemini Flash model', async t => {
+  const app = createApp(); t.after(app.close); await app.boot();
+  for (const name of ['autoTitle', 'suggestedFollowUps', 'autoFactCheck', 'learnMemories']) app.window.localStorage.setItem(name, 'false');
+  await app.run('setApiKey("geminiApiKey", "test-gemini-key")');
+  assert.equal(app.run('GEMINI_LONG_CONTEXT_MODEL'), 'gemini-3.8-flash');
+  assert(!/gemini-2\.\d/.test(html), 'no retired Gemini model is referenced');
+  const calls = [];
+  app.window.fetch = async (url, options = {}) => {
+    calls.push({ url: String(url), options });
+    if (String(url).includes('generativelanguage.googleapis.com')) {
+      return Response.json({ candidates: [{ content: { parts: [{ text: 'private reasoning', thought: true }, { text: 'The file says ' }, { text: 'hello.', thoughtSignature: 'abc' }] } }] });
+    }
+    return Response.json({ models: [], data: [] });
+  };
+  app.window.longFile = new app.window.File(['hello from the file'], 'notes.txt', { type: 'text/plain' });
+  app.run('pendingAttachments = [{ type: "txt", fileName: "notes.txt", file: longFile }]');
+  app.document.getElementById('longContextCheckbox').checked = true;
+  app.document.getElementById('userInput').value = 'What does the file say?';
+  await app.run('sendMessage()');
+  const call = calls.find(entry => entry.url.includes('generativelanguage'));
+  assert.equal(call.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent');
+  assert.equal(call.options.headers['x-goog-api-key'], 'test-gemini-key');
+  assert(!call.url.includes('key='));
+  const body = JSON.parse(call.options.body);
+  assert(body.contents[0].parts[0].text.includes('hello from the file'));
+  assert.equal(body.generationConfig, undefined, 'no temperature or sampling settings are sent');
+  const reply = normalize(await app.run('getThreadMessages(currentThreadId)')).at(-1);
+  assert.equal(reply.text, 'The file says hello.');
+  assert(reply.responseTime.startsWith('gemini-3.8-flash'));
+});
+
+test('Gemini errors say whether the model or the key is the problem', async t => {
+  const app = createApp(); t.after(app.close); await app.boot();
+  const retired = app.run(`describeGeminiError(404, JSON.stringify({ error: { message: "models/gemini-3.8-flash is not found for API version v1beta" } }))`);
+  assert(retired.startsWith('Gemini could not use the model gemini-3.8-flash. Google may have retired it'));
+  assert(app.run(`describeGeminiError(400, JSON.stringify({ error: { message: "API key not valid. Please pass a valid API key." } }))`).startsWith('Gemini refused the API key'));
+  assert(app.run('describeGeminiError(403, "Permission denied")').startsWith('Gemini refused the API key'));
+  assert.equal(app.run('describeGeminiError(500, "Internal error")'), 'Gemini API error 500: Internal error');
+  assert.equal(app.run('geminiReplyText({})'), '');
+  assert.equal(app.run('geminiReplyText({ candidates: [{ content: { parts: [{ text: "only answer" }] } }] })'), 'only answer');
+});
