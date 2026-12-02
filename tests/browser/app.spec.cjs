@@ -431,7 +431,7 @@ for (const layout of [{ name: 'desktop', viewport: { width: 1280, height: 800 } 
         return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/x-ndjson', body: lines.map(line => JSON.stringify(line)).join('\n') + '\n' });
       });
       await context.route('**/api/ps', route => route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ models: [{ name: 'test-chat', size: 5e9, size_vram: 0, context_length: 16384 }] }) }));
-      await context.addInitScript(() => localStorage.setItem('modelSpeeds', JSON.stringify({ 'http://localhost:11434/api/chat|test-chat': { read: 5, write: 3, at: 1 } })));
+      await context.addInitScript(() => { localStorage.setItem('modelSpeeds', JSON.stringify({ 'http://localhost:11434/api/chat|test-chat': { read: 5, write: 3, at: 1 } })); localStorage.setItem('longWaitMinutes', '0'); });
       await openApp(page);
       // Where the model runs is on screen without opening anything.
       const where = layout.name === 'phone' ? page.locator('#mobileBackendChip') : page.locator('#modelBackendInfo');
@@ -453,6 +453,49 @@ for (const layout of [{ name: 'desktop', viewport: { width: 1280, height: 800 } 
       // The figures are kept with the message.
       await page.reload(); await openApp(page);
       await expect(page.locator('.assistant-message .token-stats')).toHaveText('read 5,012 tokens at 4.9/s · wrote 312 at 3.1/s');
+    });
+  });
+}
+
+for (const layout of [{ name: 'desktop', viewport: { width: 1280, height: 800 } }, { name: 'phone', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]) {
+  test.describe(`documents on a ${layout.name}`, () => {
+    test.use({ viewport: layout.viewport, hasTouch: !!layout.hasTouch, isMobile: !!layout.isMobile });
+    test('a PDF is read on attach, and a long wait is put to the user before sending', async ({ page, context }) => {
+      const bodies = [];
+      await routeApp(context, (route, body) => {
+        bodies.push(body);
+        return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/x-ndjson', body: JSON.stringify({ message: { content: 'Shortened answer.' } }) + '\n' + JSON.stringify({ done: true }) + '\n' });
+      });
+      await context.route('**/api/ps', route => route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ models: [{ name: 'test-chat', size: 5e9, size_vram: 0 }] }) }));
+      // A model measured at 5 tokens a second on this machine.
+      await context.addInitScript(() => localStorage.setItem('modelSpeeds', JSON.stringify({ 'http://localhost:11434/api/chat|test-chat': { read: 5, write: 3, at: 1 } })));
+      await openApp(page);
+      await page.evaluate(() => { documentEmbeddingsDisabledForSession = true; });
+      await page.locator('#fileInput').setInputFiles(path.join(root, '.test-assets/tracemonkey.pdf'));
+      const status = page.locator('#attachmentPreview .attachment-status');
+      await expect(status).toHaveText(/reading|ready/);
+      await expect(status).toHaveText('ready', { timeout: 30000 });
+      const chip = await page.locator('#attachmentPreview .attachment-item').boundingBox();
+      expect(chip.x + chip.width).toBeLessThanOrEqual(layout.viewport.width);
+      await page.locator('#userInput').fill('What is trace-based compilation?');
+      await page.locator('#sendButton').click();
+      const question = page.locator('.assistant-message .long-wait-prompt');
+      await expect(question).toBeVisible();
+      await expect(question).toContainText(/This will take about [\d.]+ (min|hours) before the reply starts/);
+      expect(bodies.length).toBe(0);
+      const fewer = question.getByRole('button', { name: 'Send fewer passages' });
+      const box = await fewer.boundingBox();
+      expect(box.x + box.width).toBeLessThanOrEqual(layout.viewport.width);
+      expect(box.height).toBeGreaterThanOrEqual(32);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(layout.viewport.width);
+      await page.screenshot({ path: `test-results/long-wait-${layout.name}.png` });
+      await fewer.click();
+      await expect(page.locator('.assistant-message').last()).toContainText('Shortened answer.');
+      await expect(page.locator('.assistant-message .document-mode-badge').last()).toContainText('fewer, to cut the wait');
+      const sent = bodies[0].messages;
+      expect(sent.some(message => message.role === 'system' && message.content.includes('UNTRUSTED DOCUMENT'))).toBe(false);
+      expect(sent.at(-1).content).toContain('Processing mode: retrieval');
+      expect(sent.at(-1).content).toMatch(/== QUESTION ==\nWhat is trace-based compilation\?$/);
     });
   });
 }

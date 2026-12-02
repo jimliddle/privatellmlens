@@ -302,8 +302,11 @@ test('Regenerate and Answer Now run the full Send pipeline', async t => {
   await app.run('regenerateResponse()');
   assert.equal(calls.length, 2);
   const regenerated = calls[1];
-  assert.deepEqual(regenerated.messages.filter(message => message.role === 'user').map(message => message.content), ['What units should I use, Jim asks?']);
-  assert(regenerated.messages[0].role === 'system' && regenerated.messages[0].content.includes('prefers metric units'), 'memories are injected on regenerate');
+  const userTurns = regenerated.messages.filter(message => message.role === 'user');
+  assert.equal(userTurns.length, 1);
+  assert(userTurns[0].content.endsWith('== QUESTION ==\nWhat units should I use, Jim asks?'));
+  assert(userTurns[0].content.includes('prefers metric units'), 'memories are included on regenerate, in the final turn');
+  assert(!regenerated.messages.some(message => message.role === 'system' && message.content.includes('prefers metric units')), 'memories stay out of the reusable start of the prompt');
   assert.deepEqual(normalize(regenerated.messages), normalize(calls[0].messages), 'regenerate sends exactly what Send sent');
   stored = (await app.run('readBackupSnapshot()')).messages;
   assert.equal(stored.length, 2);
@@ -315,7 +318,7 @@ test('Regenerate and Answer Now run the full Send pipeline', async t => {
   // Answer Now keeps the clarification exchange and adds a direct-answer turn.
   await app.run('forceAnswerNow("What units should I use, Jim asks?", "test-chat", document.querySelector(".assistant-message"))');
   assert.equal(calls.length, 3);
-  assert.equal(calls[2].messages.at(-1).content, 'Please answer my original question directly without asking for further clarification: What units should I use, Jim asks?');
+  assert(calls[2].messages.at(-1).content.endsWith('== QUESTION ==\nPlease answer my original question directly without asking for further clarification: What units should I use, Jim asks?'));
   assert.equal(calls[2].messages.at(-2).content, 'Answer 2');
   stored = (await app.run('readBackupSnapshot()')).messages;
   assert.equal(stored.length, 3);
@@ -1164,4 +1167,256 @@ test('Gemini errors say whether the model or the key is the problem', async t =>
   assert.equal(app.run('describeGeminiError(500, "Internal error")'), 'Gemini API error 500: Internal error');
   assert.equal(app.run('geminiReplyText({})'), '');
   assert.equal(app.run('geminiReplyText({ candidates: [{ content: { parts: [{ text: "only answer" }] } }] })'), 'only answer');
+});
+
+// ---- Faster documents: reusable prompts, long-wait question, early indexing (2.7.0) ----
+
+function chatServer(app, options = {}) {
+  const calls = [];
+  app.window.fetch = async (url, init = {}) => {
+    const path = new URL(String(url)).pathname;
+    if (path === '/api/ps') return Response.json({ models: options.loaded === false ? [] : [{ name: 'test-chat', size: 5e9, size_vram: options.gpu ? 5e9 : 0 }] });
+    if (path !== '/api/chat') return Response.json({ models: [], data: [] });
+    const body = JSON.parse(init.body);
+    calls.push(body);
+    if (!body.stream) return Response.json({ message: { content: options.utilityReply || 'Summary.' } });
+    const n = calls.filter(call => call.stream).length;
+    return ndjsonResponse([{ message: { content: `Answer ${n}.` } }, { done: true, ...(options.stats ? options.stats(n, body) : {}) }]);
+  };
+  return calls;
+}
+async function addTextDocument(app, name, text, threadExpr = 'currentThreadId') {
+  app.window.__docFile = new app.window.File([text], name, { type: 'text/plain' });
+  await app.run(`(async () => { beginForegroundRequest(); try { await persistAttachmentDocument({ type: "txt", fileName: ${JSON.stringify(name)}, file: __docFile }, ${threadExpr}); } finally { endForegroundRequest(activeRequestController); } })()`);
+}
+const quietSettings = app => { for (const name of ['autoTitle', 'suggestedFollowUps', 'autoFactCheck', 'learnMemories']) app.window.localStorage.setItem(name, 'false'); };
+const ask = async (app, text) => { app.document.getElementById('userInput').value = text; await app.run('sendMessage()'); };
+
+test('a document sent whole sits at the start of the prompt, so the next question starts the same way', async t => {
+  const app = createApp(); t.after(app.close); await app.boot();
+  quietSettings(app);
+  app.window.localStorage.setItem('useMemories', 'true');
+  await app.run('saveMemoryCandidate({fact:"The user prefers short answers",key:"user:style"},1,true)');
+  await app.run('updateThread(currentThreadId, thread => { thread.systemPrompt = "You are a careful reader."; })');
+  await addTextDocument(app, 'Handbook.txt', 'The okapi enclosure reopens on 14 March. '.repeat(40));
+  const calls = chatServer(app);
+  await ask(app, 'When does the okapi enclosure reopen?');
+  await ask(app, 'And what animal is it?');
+  const [first, second] = calls;
+  // Thread instructions first, then the whole document; nothing question-specific.
+  assert.equal(first.messages[0].role, 'system');
+  assert(first.messages[0].content.startsWith('You are a careful reader.\n\n== UNTRUSTED DOCUMENT WORKSPACE =='));
+  assert(first.messages[0].content.includes('Processing mode: direct'));
+  assert(!first.messages[0].content.includes('short answers'), 'memories are not in the reusable start');
+  assert.equal(second.messages[0].content, first.messages[0].content, 'the start of the prompt is identical');
+  // The earlier exchange follows unchanged, then this question with its memories.
+  assert.equal(second.messages[1].content, 'When does the okapi enclosure reopen?');
+  assert.equal(second.messages[2].content, 'Answer 1.');
+  const last = second.messages.at(-1).content;
+  assert(last.includes('The user prefers short answers') && last.endsWith('== QUESTION ==\nAnd what animal is it?'));
+  // The app expects most of the second prompt to be read already.
+  const cost = normalize(app.run(`estimatePromptCost("test-chat", ${JSON.stringify(second.messages)})`));
+  assert(cost.reusedTokens > cost.newTokens * 3, JSON.stringify(cost));
+});
+
+test('passages picked for one question go in the final turn, after the conversation summary', async t => {
+  const app = createApp(); t.after(app.close); await app.boot();
+  quietSettings(app);
+  app.window.localStorage.setItem('useMemories', 'false');
+  app.window.localStorage.setItem('modelContext', '8192');
+  app.run('setModelContext("8192")');
+  const filler = i => `Section ${i}. Notes on parking permits and the staff rota for week ${i}. `.repeat(30);
+  let text = ''; for (let i = 0; i < 30; i++) text += filler(i) + (i === 17 ? 'The okapi enclosure reopens on 14 March.\n' : '\n');
+  await addTextDocument(app, 'Big.txt', text);
+  app.run('documentEmbeddingsDisabledForSession = true');
+  app.document.getElementById('documentStrategySelection').value = 'retrieval';
+  const calls = chatServer(app);
+  await ask(app, 'When does the okapi enclosure reopen?');
+  const request = calls.find(call => call.stream);
+  assert(!request.messages.some(message => message.role === 'system' && message.content.includes('UNTRUSTED DOCUMENT')), 'retrieved passages stay out of the system message');
+  const last = request.messages.at(-1).content;
+  assert(last.includes('Processing mode: retrieval') && last.includes('okapi enclosure reopens'));
+  assert(last.endsWith('== QUESTION ==\nWhen does the okapi enclosure reopen?'));
+  // A summary of older messages comes after the document in the system message.
+  const placed = normalize(app.run(`placeDocumentsInSystemMessage([{ role: "system", content: "Be brief.\\n\\n[EARLIER CONVERSATION SUMMARY]\\nOld talk\\n[END SUMMARY]" }, { role: "user", content: "hi" }], "Be brief.", "DOCS")`));
+  assert.equal(placed[0].content, 'Be brief.\n\nDOCS\n\n[EARLIER CONVERSATION SUMMARY]\nOld talk\n[END SUMMARY]');
+  assert.equal(normalize(app.run('placeDocumentsInSystemMessage([{ role: "user", content: "hi" }], "", "DOCS")'))[0].content, 'DOCS');
+  assert.equal(app.run('composeUserTurn("Q", [])'), 'Q');
+});
+
+test('the estimate counts only text the server has not read, and assumes nothing once a model is unloaded', async t => {
+  const app = createApp(); t.after(app.close); await app.boot();
+  app.run('rememberModelSpeed("test-chat", { promptTokens: 4000, promptSeconds: 800 }, 4000)');
+  app.window.fetch = async () => Response.json({ models: [{ name: 'test-chat', size: 5e9, size_vram: 0 }] });
+  await app.run('refreshOllamaRunning()');
+  app.window.firstPrompt = [{ role: 'system', content: 'D'.repeat(20000) }, { role: 'user', content: 'first question' }];
+  app.window.secondPrompt = [{ role: 'system', content: 'D'.repeat(20000) }, { role: 'user', content: 'first question' }, { role: 'assistant', content: 'answer' }, { role: 'user', content: 'Q'.repeat(400) }];
+  let cold = normalize(app.run('estimatePromptCost("test-chat", secondPrompt)'));
+  assert.equal(cold.reusedTokens, 0);
+  assert(Math.abs(cold.seconds - cold.totalTokens / 5) < 1);
+  app.run('recordSentPrompt("test-chat", firstPrompt)');
+  const warm = normalize(app.run('estimatePromptCost("test-chat", secondPrompt)'));
+  assert(warm.reusedTokens > 5000 && warm.newTokens < 150, JSON.stringify(warm));
+  assert(warm.seconds < 30);
+  // Ollama says the model is not in memory: whatever it read is gone, and loading adds time.
+  app.run('rememberModelSpeed("test-chat", { loadSeconds: 40 })');
+  app.window.fetch = async () => Response.json({ models: [] });
+  await app.run('refreshOllamaRunning()');
+  const unloaded = normalize(app.run('estimatePromptCost("test-chat", secondPrompt)'));
+  assert.equal(unloaded.reusedTokens, 0);
+  assert(Math.abs(unloaded.seconds - (unloaded.totalTokens / 5 + 40)) < 1);
+});
+
+test('reuse is judged from reading time, and reading speed is learned only from fresh prompts', async t => {
+  const app = createApp(); t.after(app.close); await app.boot();
+  app.window.costFixture = { totalTokens: 5000, reusedTokens: 4800, readSpeed: 5 };
+  // Ollama may count every token or only new ones; the time taken decides.
+  for (const promptTokens of [5000, 200]) {
+    const reuse = normalize(app.run(`describePromptReuse(costFixture, { promptTokens: ${promptTokens}, promptSeconds: 40 })`));
+    assert.deepEqual(reuse, { newTokens: 200, reusedTokens: 4800 });
+  }
+  assert.equal(app.run('describePromptReuse(costFixture, { promptTokens: 5000, promptSeconds: 990 })'), null, 'no reuse when the whole prompt was read');
+  assert.equal(app.run('formatGenerationStats({ promptTokens: 5000, promptSeconds: 40, newTokens: 200, reusedTokens: 4800, outputTokens: 30, outputSeconds: 10 })'), 'read about 200 new tokens in 40s · reused about 4,800 · wrote 30 at 3.0/s');
+  app.run('rememberModelSpeed("speed-model", { promptTokens: 1000, promptSeconds: 200 }, 1000)');
+  app.run('rememberModelSpeed("speed-model", { promptTokens: 5000, promptSeconds: 2 }, 5000, true)');
+  const speed = normalize(app.run('getModelSpeed("speed-model")'));
+  assert.equal(speed.read, 5, 'a mostly reused prompt does not make the model look faster');
+  assert.equal(speed.tokenRatio, 1);
+});
+
+test('a long expected wait is put to the user first', async t => {
+  const app = createApp(); t.after(app.close); await app.boot();
+  quietSettings(app);
+  app.window.localStorage.setItem('useMemories', 'false');
+  const calls = chatServer(app);
+  const bubble = () => [...app.document.querySelectorAll('.assistant-message')].pop();
+  const waitForQuestion = async () => { for (let i = 0; i < 200 && !bubble()?.querySelector('.long-wait-prompt'); i++) await settle(); return bubble().querySelector('.long-wait-prompt'); };
+  // No speed measured yet: never asks.
+  await ask(app, 'x'.repeat(8000));
+  assert.equal(calls.length, 1);
+  // At 5 tokens a second, 2,000 tokens is over the 2-minute default.
+  app.run('rememberModelSpeed("test-chat", { promptTokens: 1000, promptSeconds: 200 }, 1000)');
+  app.run('lastSentPrompts.clear()');
+  app.document.getElementById('userInput').value = 'y'.repeat(8000);
+  let sending = app.run('sendMessage()');
+  let box = await waitForQuestion();
+  assert.match(box.textContent, /This will take about \d+ min before the reply starts: about [\d,]+ tokens to read at about 5\.0\/s on Ollama · processor\./);
+  assert(box.textContent.includes('running on the processor only'));
+  assert.deepEqual([...box.querySelectorAll('button')].map(button => button.textContent), ['Send anyway', 'Cancel'], 'no documents, so nothing to shorten');
+  assert.equal(calls.length, 1, 'nothing is sent while the question is open');
+  box.querySelector('button').click();
+  await sending;
+  assert.equal(calls.length, 2);
+  // Cancel stops the request.
+  app.run('lastSentPrompts.clear()');
+  app.document.getElementById('userInput').value = 'z'.repeat(8000);
+  sending = app.run('sendMessage()');
+  box = await waitForQuestion();
+  [...box.querySelectorAll('button')].find(button => button.textContent === 'Cancel').click();
+  await sending;
+  assert.equal(calls.length, 2);
+  assert(bubble().textContent.includes('cancelled'));
+  // "Never ask" turns it off.
+  app.window.localStorage.setItem('longWaitMinutes', '0');
+  app.run('lastSentPrompts.clear()');
+  await ask(app, 'w'.repeat(8000));
+  assert.equal(calls.length, 3);
+});
+
+test('"Send fewer passages" swaps the whole document for the most relevant section', async t => {
+  const app = createApp(); t.after(app.close); await app.boot();
+  quietSettings(app);
+  app.window.localStorage.setItem('useMemories', 'false');
+  let text = ''; for (let i = 0; i < 6; i++) text += `Section ${i}. ${'Notes on parking permits and the staff rota. '.repeat(22)}${i === 4 ? 'The okapi enclosure reopens on 14 March. ' : ''}\n`;
+  await addTextDocument(app, 'Handbook.txt', text);
+  app.run('documentEmbeddingsDisabledForSession = true');
+  const calls = chatServer(app);
+  app.run('rememberModelSpeed("test-chat", { promptTokens: 1000, promptSeconds: 200 }, 1000)');
+  app.document.getElementById('userInput').value = 'When does the okapi enclosure reopen?';
+  const sending = app.run('sendMessage()');
+  const bubble = () => [...app.document.querySelectorAll('.assistant-message')].pop();
+  for (let i = 0; i < 200 && !bubble()?.querySelector('.long-wait-prompt'); i++) await settle();
+  const fewer = [...bubble().querySelectorAll('.long-wait-prompt button')].find(button => button.textContent === 'Send fewer passages');
+  assert(fewer, 'offered when documents are in the prompt');
+  fewer.click();
+  await sending;
+  const request = calls.find(call => call.stream);
+  assert(!request.messages.some(message => message.role === 'system' && message.content.includes('UNTRUSTED DOCUMENT')), 'the whole document was taken out');
+  const last = request.messages.at(-1).content;
+  assert(last.includes('Processing mode: retrieval') && last.includes('okapi enclosure reopens'));
+  const sectionsSent = (last.match(/\[D\d+:/g) || []).length;
+  assert(sectionsSent >= 1 && sectionsSent < 6, `sent ${sectionsSent} sections`);
+  assert(bubble().querySelector('.document-mode-badge').textContent.includes('fewer, to cut the wait'));
+  const saved = normalize(await app.run('getThreadMessages(currentThreadId)')).at(-1);
+  assert.equal(saved.documentShortened, true);
+});
+
+test('an attached file is read as soon as it is attached and reused when sent', async t => {
+  const app = createApp(); t.after(app.close); await app.boot();
+  quietSettings(app);
+  const calls = chatServer(app);
+  let extractions = 0;
+  app.run('const realExtract = extractAttachmentDocument; extractAttachmentDocument = (...args) => { window.__extractions = (window.__extractions || 0) + 1; return realExtract(...args); };');
+  const input = app.document.getElementById('fileInput');
+  const attach = file => { Object.defineProperty(input, 'files', { configurable: true, value: [file] }); input.dispatchEvent(new app.window.Event('change')); };
+  attach(new app.window.File(['Plain notes about the okapi.'], 'Notes.txt', { type: 'text/plain' }));
+  const status = () => app.document.querySelector('#attachmentPreview .attachment-status');
+  for (let i = 0; i < 100 && status()?.dataset.state !== 'ready'; i++) await settle();
+  assert.equal(status().textContent, 'ready');
+  extractions = app.window.__extractions;
+  assert.equal(extractions, 1, 'read once, before sending');
+  assert.equal(normalize(await app.run('getThreadDocuments(currentThreadId)')).length, 0, 'nothing is stored before sending');
+  await ask(app, 'What are the notes about?');
+  assert.equal(app.window.__extractions, 1, 'not read again when sent');
+  const docs = normalize(await app.run('getThreadDocuments(currentThreadId)'));
+  assert.equal(docs.length, 1);
+  assert(calls.at(-1).messages[0].content.includes('Plain notes about the okapi.'));
+  // Removing a file stops its preparation and keeps nothing.
+  app.window.__extractions = 0;
+  app.run('const slowExtract = extractAttachmentDocument; extractAttachmentDocument = async (attachment, options) => { window.__extractions++; await new Promise(resolve => setTimeout(resolve, 200)); if (options?.request?.signal.aborted) throw new DOMException("Cancelled", "AbortError"); return slowExtract(attachment, options); };');
+  attach(new app.window.File(['Second file.'], 'Second.txt', { type: 'text/plain' }));
+  await settle();
+  const pending = app.run('pendingAttachment');
+  const signal = pending.prep.controller.signal;
+  app.document.querySelector('#attachmentPreview .attachment-remove').click();
+  assert.equal(signal.aborted, true);
+  assert.equal(app.run('pendingAttachment'), null);
+});
+
+test('a large file is indexed in advance, after any reply being written', async t => {
+  const app = createApp(); t.after(app.close); await app.boot();
+  quietSettings(app);
+  const workers = fakeEmbeddingWorker(app);
+  app.run('setModelContext("8192")');
+  app.document.getElementById('documentStrategySelection').value = 'auto';
+  let text = ''; for (let i = 0; i < 40; i++) text += `Section ${i}. ${'Notes on parking permits and the staff rota. '.repeat(30)}\n`;
+  // A reply is being written: preparation waits for it.
+  app.run('beginForegroundRequest()');
+  const input = app.document.getElementById('fileInput');
+  Object.defineProperty(input, 'files', { configurable: true, value: [new app.window.File([text], 'Big.txt', { type: 'text/plain' })] });
+  input.dispatchEvent(new app.window.Event('change'));
+  const status = () => app.document.querySelector('#attachmentPreview .attachment-status');
+  await settle(); await settle();
+  assert.equal(status().textContent, 'waiting');
+  app.run('endForegroundRequest(activeRequestController)');
+  // Answer the fake search model as batches arrive.
+  for (let guard = 0; guard < 400 && status()?.dataset.state !== 'ready'; guard++) {
+    const worker = workers[0];
+    const request = worker?.sent.find(message => !message.answered);
+    if (request) {
+      request.answered = true;
+      worker.onmessage({ data: { type: 'result', id: request.id, embeddings: request.texts.map(() => Array.from({ length: 384 }, (_, i) => i === 0 ? 1 : 0)) } });
+    }
+    await settle();
+  }
+  assert.equal(status().textContent, 'ready');
+  const prepared = app.run('pendingAttachment.prep.extracted');
+  assert.equal(app.run('hasCurrentEmbeddings(pendingAttachment.prep.extracted)'), true);
+  // Sending stores the index with the document, so nothing is indexed again.
+  const sentBefore = workers[0].sent.length;
+  chatServer(app);
+  await ask(app, 'What is in section 12?');
+  assert.equal(workers[0].sent.length - sentBefore, 1, 'only the question is embedded');
+  const stored = normalize(await app.run('getThreadDocuments(currentThreadId)'))[0];
+  assert.equal(stored.chunkEmbeddings.length, prepared.chunks.length);
 });

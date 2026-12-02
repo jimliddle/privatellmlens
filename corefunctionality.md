@@ -146,6 +146,9 @@ All actions appear at the top-right of messages, with a second action row on lon
 
 #### Data Storage
 
+- **Early document reading** — attached files are read, and indexed when they are likely to be searched, while the question is typed; progress shows on the file label; nothing is stored until sent.
+- **Reusable prompt layout** — thread instructions, then whole documents, then the summary and conversation; per-question memories, search results and passages go last, so model servers can reuse what they have read. Replies show how much was reused.
+- **Long-wait question** — when a model's measured speed says reading the prompt will exceed a set limit, the app asks: send anyway, send fewer passages, or cancel.
 - **Chat encryption** — message content and thread details are encrypted with the vault key; earlier plaintext chats are migrated on first run.
 - **Passphrase lock** — optional; stores the vault key only wrapped by a passphrase-derived key, with an unlock screen, Lock now and background auto-lock.
 - **IndexedDB version 6** contains:

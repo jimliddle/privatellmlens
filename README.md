@@ -1,6 +1,6 @@
 # PrivateLLMLens
 
-Current release: **2.6.1**
+Current release: **2.7.0**
 
 PrivateLLMLens is a single file browser interface for local Ollama, llama.cpp and optional in browser WebGPU models. It is deliberately a single page for portability and ease of use, and it works on desktop and on Android with Termux. There is no application server: the page talks straight to your model server.
 
@@ -162,7 +162,9 @@ There is one optional second file, `sw.js`. It is only needed for notifications 
 
 ## Working with documents
 
-Attach a file with the paper clip. The app reads it once, encrypts the text, and stores it with the current thread. Attaching the same file twice does not store it twice. If you branch a conversation, the new thread gets its own copy of the documents.
+Attach a file with the paper clip. The app starts reading it straight away, while you type your question, and shows its progress on the file's label: **reading**, **indexing** and then **ready**. If the document looks too long to send whole, it also builds the search index at this point. This waits until any reply being written has finished, so it does not slow the model down. Nothing is stored until you send, and removing the file stops the work.
+
+When you send, the text is encrypted and stored with the current thread. Attaching the same file twice does not store it twice. If you branch a conversation, the new thread gets its own copy of the documents.
 
 Supported formats:
 
@@ -172,6 +174,18 @@ Supported formats:
 - **Text, CSV, HTML, Python and JSON**, with line numbers
 
 Older `.doc` and `.ppt` files are not supported. Save them as DOCX, PPTX or PDF first. Scanned documents that contain only pictures of text are not read, and pictures, diagrams and charts inside slides are not interpreted.
+
+### Asking several questions about one document
+
+A model server keeps what it has read for the last prompt and skips that part if the next prompt starts with exactly the same text. The app lays out each prompt to take advantage of this:
+
+1. The thread's own instructions.
+2. Any document small enough to send whole, always in the same order.
+3. The summary of older messages, if there is one.
+4. The conversation so far.
+5. Last, anything chosen for this question only: remembered facts, web search results and retrieved passages.
+
+So the first question about a document pays the full reading time, and follow-up questions mostly read only the new question. Under the reply the app shows how much was reused, for example "read about 200 new tokens in 40s · reused about 4,800". This works with Ollama and llama.cpp while the model stays loaded. If Ollama unloads the model, or another prompt is sent to the same model in between (such as a summary of older messages), the next question reads everything again.
 
 ### How large documents are handled
 
@@ -294,7 +308,17 @@ Beside the model list, and as a chip under the prompt box on a phone, the app sh
 
 ### Token figures
 
-Under each reply the app shows what the model server reported: how many tokens it read and wrote, and the speed of each, for example "read 5,012 tokens at 4.9/s · wrote 312 at 3.1/s". The app remembers these speeds for each model and uses them for the estimate above. Nothing is guessed from the type of device, so the same page gives the right picture on a phone and on a desktop.
+Under each reply the app shows what the model server reported: how many tokens it read and wrote, and the speed of each, for example "read 5,012 tokens at 4.9/s · wrote 312 at 3.1/s". When most of the prompt was already read, it shows that instead, for example "read about 200 new tokens in 40s · reused about 4,800". The app remembers these speeds for each model and uses them for the estimate above. Nothing is guessed from the type of device, so the same page gives the right picture on a phone and on a desktop.
+
+### Before a long wait
+
+Once the app knows how fast a model reads on your machine, it works out how long a prompt will take before sending it. If that is longer than you allow (two minutes unless you change it), the reply bubble says so, for example "This will take about 17 min before the reply starts", and offers:
+
+- **Send anyway.**
+- **Send fewer passages**, when documents are part of the prompt. The app sends only the sections most relevant to your question, and the reply is marked "fewer, to cut the wait". Details outside those sections can be missed, which is why this is never done without asking.
+- **Cancel.**
+
+Change the limit, or turn this off, in **Settings → While generating → Ask before a wait longer than**. It is never asked before a model's first reply, because there is no measured speed yet.
 
 Two settings help with long answers, mainly on phones. Both are in **Settings → While generating**.
 
