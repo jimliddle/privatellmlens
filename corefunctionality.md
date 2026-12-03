@@ -5,9 +5,10 @@
 #### Chat Interface
 
 - **Single-file application** — entire app is one `.html` file with no application backend required. Marked, DOMPurify, Highlight.js, JSZip and the icon set are embedded, so core features need no CDN.
-- **Content Security Policy** — scripts only from the file, blob workers and one pinned CDN; remote images in rendered output become links; PDF.js is hash-verified before it runs.
+- **Content Security Policy** — scripts only from the file and blob URLs, with no script host listed; remote images in rendered output become links. PDF.js, Transformers.js and ONNX Runtime are downloaded, hash-verified and only then run from blob URLs. In-browser models load from a pinned Hugging Face revision.
 - **Mobile support** — works on Android with Ollama or llama.cpp via Termux, and supports browser-hosted/local-network use on other mobile devices.
-- Text input with Send button and Enter key to submit prompts.
+- Text input with Send button and Enter key to submit prompts. **Settings → Typing** can make Enter add a new line instead (Ctrl/Cmd+Enter still sends). The setting is kept per browser.
+- **Unsent drafts** — text typed in the box is kept for each thread, in memory and in the encrypted thread record, and restored when you return to the thread or reload.
 - **Streaming responses** — assistant replies stream token-by-token in real time.
 - Displays a spinner with elapsed time while waiting for a response.
 - **Screen wake lock** while generating or downloading a model, and an optional content-free alert (notification, title, sound) when a reply finishes in the background.
@@ -23,7 +24,8 @@
 
 #### File Attachments and Document Workspaces
 
-- Supports text, images, PDF, DOCX, PPTX, Python, HTML, CSV and JSON files.
+- Supports text, Markdown, log, images, PDF, DOCX, PPTX, source code (Python, JavaScript, TypeScript, Java, C, C++, Go, Rust, Ruby, PHP, shell, SQL, YAML, TOML, XML and more), HTML, CSV and JSON files.
+- Files can be attached with the paperclip or dragged onto the conversation.
 - Previews attachments before sending with cancel option.
 - Ordinary document attachments are extracted locally, chunked with overlap, encrypted and persisted as a reusable per-thread document workspace.
 - Multiple documents can remain attached to a thread without being re-read or re-extracted for each question.
@@ -43,7 +45,7 @@
 - If the worker, WebAssembly runtime, embedding model or semantic inference is unavailable, document retrieval automatically falls back to local BM25.
 - Retrieved passages preserve page, slide or line provenance and can be opened in an exact source-passage viewer.
 - **Images** — converted to Base64 and sent to compatible local vision models.
-- **Long Context mode** — explicitly sends full files to Gemini 3.8 Flash (`gemini-3.8-flash`). Requires a Gemini API key and remains separate from the private local document workspace.
+- **Long Context mode** — explicitly sends full files to Gemini (`gemini-3.8-flash` unless another model is typed in Settings). Requires a Gemini API key and remains separate from the private local document workspace.
 - Output is sanitised using DOMPurify.
 
 ---
@@ -52,7 +54,8 @@
 
 - **IndexedDB persistence** — threads and messages survive page reloads and browser restarts.
 - Create and delete multiple conversation threads.
-- Sidebar listing all threads, highlighting the active one.
+- Sidebar listing all threads, most recently active first, highlighting the active one. Activity times for older threads are worked out once from their newest message.
+- The app reopens the thread used last.
 - Switch between threads, loading the corresponding message history and document workspace.
 - Auto-creates a default thread on first run.
 - **Auto-title** — derives a concise thread title after the first exchange (can be disabled in Settings).
@@ -67,8 +70,9 @@
 All actions appear at the top-right of messages, with a second action row on long messages.
 
 - **Copy** — copies raw message text to clipboard with a brief confirmation.
-- **Edit** (user messages) — restores the prompt to the input field and removes that message plus subsequent messages for resubmission.
-- **Regenerate** (assistant messages) — removes the response and subsequent messages and re-runs the prompt through the same pipeline as Send, including memories, context summary, search, tools, images and WebGPU models.
+- **Edit** (user messages) — puts the prompt back in the input field. Nothing is removed until the edited prompt is sent; then the old question and reply are kept as an earlier version of the new reply. If later turns followed, the whole earlier conversation is also kept in a "(before edit)" copy of the thread.
+- **Regenerate** (assistant messages) — re-runs the prompt through the same pipeline as Send, including memories, context summary, search, tools, images and WebGPU models. The previous reply is kept as an earlier version; later turns, if any, are kept in a "(before regenerate)" copy.
+- **Reply versions** — arrows above a reply switch between its current and earlier versions (up to 20).
 - **Branch** — forks the conversation into a new thread from that message point.
 - **Delete** — removes the individual message.
 
@@ -83,8 +87,9 @@ All actions appear at the top-right of messages, with a second action row on lon
 - Custom Ollama endpoint configurable in Settings.
 - **Ollama model manager** — lists loaded and installed models, unloads, deletes, and downloads by name with progress and cancel.
 - Optional in-browser Qwen3.5 WebGPU models.
-- **Perplexity AI** — routes the prompt to Perplexity's API instead of the local LLM. API key required.
-- **OpenAI image generation** — generates images through the OpenAI image API. API key required.
+- **Perplexity AI** — sends the prompt to Perplexity's Agent API with web search switched on, and shows its sources. Model `perplexity/sonar` unless another is typed in Settings. API key required.
+- **OpenAI image generation** — generates images through the OpenAI image API, with `gpt-image-2.6-flare` unless another model is typed in Settings. API key required.
+- **Cloud model names** — Perplexity, OpenAI image and Gemini models are set in Settings with a current default. A retired model gives an error that names it and points to the setting.
 
 ---
 

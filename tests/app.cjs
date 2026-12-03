@@ -9,12 +9,12 @@ const { marked } = require('marked');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
 
-function createApp(fetchImpl) {
+function createApp(fetchImpl, options = {}) {
   const dom = new JSDOM(html, { url: 'http://127.0.0.1:8767/', runScripts: 'outside-only', pretendToBeVisual: true });
   const window = dom.window;
   Object.defineProperty(window, 'crypto', { value: webcrypto });
   Object.assign(window, {
-    indexedDB: new IDBFactory(), IDBKeyRange, TextEncoder, TextDecoder, AbortController, AbortSignal,
+    indexedDB: options.indexedDB || new IDBFactory(), IDBKeyRange, TextEncoder, TextDecoder, AbortController, AbortSignal,
     Response, Request, DOMPurify: createDOMPurify(window), marked,
     ResizeObserver: class { observe() {} disconnect() {} },
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
@@ -35,11 +35,14 @@ function createApp(fetchImpl) {
     if (type === 'DOMContentLoaded') initialize = callback;
     else addListener(type, callback, ...options);
   };
+  // Earlier settings, as if the page had been opened before in this browser.
+  for (const [name, value] of Object.entries(options.storage || {})) window.localStorage.setItem(name, value);
   const context = dom.getInternalVMContext();
   scripts.forEach(script => vm.runInContext(script, context));
   const run = code => vm.runInContext(code, context);
   return {
-    window, document: window.document, run, close: () => dom.window.close(),
+    window, document: window.document, run, close: () => dom.window.close(), indexedDB: window.indexedDB,
+    storage: () => Object.fromEntries(Array.from({ length: window.localStorage.length }, (_, i) => window.localStorage.key(i)).map(name => [name, window.localStorage.getItem(name)])),
     async boot() {
       await initialize();
       for (let i = 0; i < 100; i++) {

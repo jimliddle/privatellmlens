@@ -499,3 +499,119 @@ for (const layout of [{ name: 'desktop', viewport: { width: 1280, height: 800 } 
     });
   });
 }
+
+test('on a phone, edits and regenerates keep earlier replies, drafts survive a reload and files can be dropped', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let count = 0;
+  await routeApp(context, (route, body) => {
+    if (!body.stream) return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ message: { content: 'Summary.' } }) });
+    count++;
+    return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/x-ndjson', body: JSON.stringify({ message: { content: `Reply ${count}` } }) + '\n' + JSON.stringify({ done: true }) + '\n' });
+  });
+  await openApp(page);
+  page.on('dialog', dialog => dialog.accept());
+  await page.locator('#userInput').fill('Which colour?');
+  await page.locator('#sendButton').click();
+  await expect(page.locator('.assistant-message').last()).toContainText('Reply 1');
+  await page.reload(); await openApp(page);
+
+  // Regenerate: the old reply stays reachable through the arrows.
+  await page.locator('.assistant-message .msg-action-btn.regenerate').first().click({ force: true });
+  const reply = page.locator('.assistant-message').last();
+  await expect(reply).toContainText('Reply 2');
+  await expect(reply.locator('.version-label')).toHaveText('Version 2 of 2');
+  await reply.locator('.version-btn').first().click();
+  await expect(reply.locator('.message-version-body')).toContainText('Reply 1');
+  await expect(reply.locator('.version-note')).toBeVisible();
+  const box = await reply.locator('.version-btn').first().boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(28);
+
+  // Edit: nothing goes until the edited question is sent.
+  await page.locator('.user-message .msg-action-btn.edit').first().click({ force: true });
+  await expect(page.locator('#editBanner')).toBeVisible();
+  await expect(page.locator('.assistant-message')).toHaveCount(1);
+  await page.locator('#userInput').fill('Which shape?');
+  await page.locator('#sendButton').click();
+  await expect(page.locator('.assistant-message').last()).toContainText('Reply 3');
+  await expect(page.locator('.assistant-message').last().locator('.version-label')).toHaveText('Version 3 of 3');
+  await expect(page.locator('#editBanner')).toBeHidden();
+
+  // Enter adds a new line once the setting says so.
+  await page.evaluate(() => { localStorage.setItem('enterKey', 'newline'); applyEnterKeyPlaceholder(); });
+  await page.locator('#userInput').fill('Line one');
+  await page.locator('#userInput').press('Enter');
+  await page.locator('#userInput').type('Line two');
+  await expect(page.locator('#userInput')).toHaveValue('Line one\nLine two');
+  await expect(page.locator('.user-message')).toHaveCount(1);
+
+  // The unsent text and the thread come back after a reload.
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await openApp(page);
+  await expect(page.locator('#userInput')).toHaveValue('Line one\nLine two');
+
+  // A Markdown file dropped on the conversation is attached.
+  await page.locator('#userInput').fill('');
+  const dataTransfer = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(['# Plan\nShip on Friday'], 'plan.md', { type: 'text/markdown' }));
+    return transfer;
+  });
+  await page.locator('#messageHistory').dispatchEvent('dragenter', { dataTransfer });
+  await page.locator('#messageHistory').dispatchEvent('drop', { dataTransfer });
+  await expect(page.locator('#attachmentPreview')).toContainText('plan.md');
+  expect(await page.evaluate(() => pendingAttachment?.type)).toBe('txt');
+  expect(await page.evaluate(() => document.body.classList.contains('drag-over'))).toBe(false);
+});
+
+test('in-browser models refuse a changed Transformers.js and load a verified one under the security policy', async ({ page, context }) => {
+  const assets = path.join(root, '.test-assets', 'transformers');
+  const haveAssets = fs.existsSync(path.join(assets, 'transformers.min.js'));
+  const violations = [];
+  await routeApp(context);
+  await page.route('https://cdn.jsdelivr.net/npm/**', route => {
+    const file = route.request().url().split('/').pop();
+    if (page.__tamper) return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'text/javascript', body: 'self.stolen = true;' });
+    const local = path.join(assets, file);
+    if (!fs.existsSync(local)) return route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' }, body: '' });
+    return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: file.endsWith('.wasm') ? 'application/wasm' : 'text/javascript', path: local });
+  });
+  await page.route('https://huggingface.co/**', route => route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' }, body: 'not here' }));
+  await openApp(page);
+  await page.evaluate(() => document.addEventListener('securitypolicyviolation', event => { (window.__violations ||= []).push(event.violatedDirective + ' ' + event.blockedURI); }));
+  const run = () => page.evaluate(() => new Promise(resolve => {
+    const source = transformersWorkerLoader() + `
+self.onmessage = async () => {
+  try {
+    const lib = await loadVerifiedTransformers();
+    const paths = lib.env.backends.onnx.wasm.wasmPaths;
+    let model = 'not tried';
+    try { await lib.pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { revision: 'abc', device: 'wasm', dtype: 'q8' }); model = 'loaded'; }
+    catch (error) { model = String(error && error.message || error); }
+    self.postMessage({ ok: true, mjs: String(paths.mjs).slice(0, 5), wasm: String(paths.wasm).slice(0, 5), model, stolen: !!self.stolen });
+  } catch (error) { self.postMessage({ ok: false, error: String(error && error.message || error), stolen: !!self.stolen }); }
+};`;
+    const worker = new Worker(URL.createObjectURL(new Blob([source], { type: 'application/javascript' })));
+    worker.onmessage = event => { worker.terminate(); resolve(event.data); };
+    worker.onerror = event => { worker.terminate(); resolve({ ok: false, error: 'worker error ' + event.message }); };
+    worker.postMessage('go');
+  }));
+
+  page.__tamper = true;
+  const refused = await run();
+  expect(refused.ok).toBe(false);
+  expect(refused.error).toContain('did not match its pinned integrity hash');
+  expect(refused.stolen).toBe(false);
+
+  if (haveAssets) {
+    page.__tamper = false;
+    const loaded = await run();
+    expect(loaded.ok, loaded.error).toBe(true);
+    expect(loaded.mjs).toBe('blob:');
+    expect(loaded.wasm).toBe('blob:');
+    // The model files are not served here, so the load stops at Hugging Face,
+    // past the library, the runtime and the security policy.
+    expect(loaded.model).not.toMatch(/Content Security Policy|integrity/i);
+  }
+  expect(await page.evaluate(() => window.__violations || [])).toEqual([]);
+});
