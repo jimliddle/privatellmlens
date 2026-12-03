@@ -1,6 +1,6 @@
 # PrivateLLMLens
 
-Current release: **2.7.0**
+Current release: **2.8.0**
 
 PrivateLLMLens is a single file browser interface for local Ollama, llama.cpp and optional in browser WebGPU models. It is deliberately a single page for portability and ease of use, and it works on desktop and on Android with Termux. There is no application server: the page talks straight to your model server.
 
@@ -36,16 +36,17 @@ Or download `index.html` and serve it from `localhost`, `127.0.0.1` or an HTTPS 
 **Chat**
 
 - Streams replies from Ollama, from a llama.cpp server, or from a small model running in the browser.
-- Keeps any number of conversation threads, each with its own system prompt and model settings.
+- Keeps any number of conversation threads, each with its own system prompt and model settings. The list puts the thread you used most recently at the top, and the app reopens the thread you were last in.
+- Keeps unsent text for each thread, so switching threads or reloading the page does not lose what you were typing.
 - Renders Markdown and highlights code, with a copy button on each reply and each code block.
-- Lets you edit a prompt, regenerate a reply, branch a conversation into a new thread, and search across all threads.
+- Lets you edit a prompt, regenerate a reply, branch a conversation into a new thread, and search across all threads. Editing or regenerating keeps the old reply, and the arrows above a reply switch between versions.
 - Accepts an image with a prompt when the selected model can read images.
 - Lets you cancel a reply or a document being processed at any time.
-- Has voice input, light and dark themes, keyboard shortcuts, and a compact layout for phones.
+- Has voice input, light and dark themes, keyboard shortcuts, and a compact layout for phones. **Settings → Typing** can make Enter add a new line instead of sending, which suits a phone keyboard.
 
 **Documents**
 
-- Reads PDF, DOCX, PPTX, text, CSV, HTML, Python and JSON files in the browser.
+- Reads PDF, DOCX, PPTX, text, Markdown, log, CSV, HTML, JSON and source code files in the browser. You can attach them with the paperclip or drag them onto the conversation.
 - Keeps the documents with the thread, so you can ask further questions without attaching them again.
 - Shows where each answer came from, down to the page, slide or line, and opens the source passage when you click it.
 - Handles documents too big for the model by finding the relevant passages, or by reading every section in turn.
@@ -87,14 +88,14 @@ The page finds Ollama models at `http://localhost:11434`. You can point it at an
 
 ## Allowing the page to reach Ollama
 
-Ollama only answers web pages it has been told to trust. Out of the box it trusts pages served from your own machine, such as `http://localhost:8765`, and nothing else. To use the hosted page you have to add its address to a setting called `OLLAMA_ORIGINS`.
+Ollama only answers web pages it has been told to trust. Out of the box it trusts pages served from your own machine, such as `http://localhost:8765`, and nothing else. To use the hosted page you have to add its address, `https://jimliddle.github.io`, to a setting called `OLLAMA_ORIGINS`.
 
 **Ollama only reads this setting when it starts. After changing it you must quit Ollama and start it again. Refreshing the page is not enough.**
 
 ### If you start Ollama from a terminal
 
 ```sh
-OLLAMA_ORIGINS="*" ollama serve
+OLLAMA_ORIGINS="https://jimliddle.github.io" ollama serve
 ```
 
 ### If you use the Ollama app on a Mac
@@ -102,7 +103,7 @@ OLLAMA_ORIGINS="*" ollama serve
 1. Run this in Terminal:
 
    ```sh
-   launchctl setenv OLLAMA_ORIGINS "*"
+   launchctl setenv OLLAMA_ORIGINS "https://jimliddle.github.io"
    ```
 
 2. Click the Ollama icon in the menu bar and choose **Quit Ollama**.
@@ -115,7 +116,11 @@ The **Expose Ollama to the network** option in the Ollama app's settings is a di
 
 ### Which value to use
 
-`"*"` trusts every website open in your browser. If you would rather limit it, give only the address you use, for example `"https://jimliddle.github.io"`. Separate several addresses with commas.
+Use `"https://jimliddle.github.io"` for the hosted page. Ollama then answers that site and pages on your own machine, and no other website you happen to have open. Note that it covers every page under `jimliddle.github.io`, not just PrivateLLMLens.
+
+If you also open your own copy from another address, add it after a comma, for example `"https://jimliddle.github.io,http://192.168.1.20:8765"`.
+
+`"*"` also works, but it lets any website open in your browser use your models and read the list of models you have. Only use it for a quick test.
 
 ### Checking it worked
 
@@ -139,19 +144,19 @@ Everything the app needs for its main features is inside `index.html`: the inter
 | DOMPurify | 3.4.17 | Making model output safe to display |
 | Highlight.js | 11.9.0 | Code highlighting |
 | JSZip | 3.10.1 | Reading DOCX and PPTX files |
-| Font Awesome Free | 6.5.1 | The 42 icons the interface uses |
+| Font Awesome Free | 6.5.1 | The 44 icons the interface uses |
 
-Chat, Markdown, code highlighting, DOCX and PPTX reading, encryption and backups all work with no connection other than the one to your model server. The file is about 790 KB, or about 210 KB when compressed in transit.
+Chat, Markdown, code highlighting, DOCX and PPTX reading, encryption and backups all work with no connection other than the one to your model server. The file is about 850 KB, or about 225 KB when compressed in transit.
 
 Three things are still downloaded, and only when you use them:
 
 - **PDF.js 6.4.299**, the first time you attach a PDF. The page checks the downloaded code against a fingerprint stored in `index.html` and refuses to run it if it does not match. Scripts inside PDF files are never run.
-- **Transformers.js 4.2.0 and its model files**, for the optional in-browser chat models and for meaning-based document search (about 25 MB for the search model). These are fixed to a version but are not fingerprint-checked.
+- **Transformers.js 4.2.0, ONNX Runtime and the model files**, for the optional in-browser chat models and for meaning-based document search (about 25 MB for the search model, most of it ONNX Runtime). Transformers.js and ONNX Runtime are checked against fingerprints stored in `index.html` in the same way as PDF.js. The model files come from Hugging Face at a fixed revision, so a later change to a model's repository does not reach the app.
 - **Fonts** from Google Fonts. Without a connection the page uses your system fonts.
 
 The page also carries a Content Security Policy, which is a set of rules the browser enforces:
 
-- Code may only run from the file itself and from `cdn.jsdelivr.net`.
+- Code may only run from the file itself, or from a downloaded copy that has passed its fingerprint check. No website is allowed to supply code directly.
 - Images from other websites are not loaded. If a reply, a web result or a document contains one, you see a link you can choose to open. This matters because an image address can be used to send information to another site.
 - Links open in a new tab.
 - Frames, plugins and form submissions to other sites are blocked.
@@ -208,7 +213,7 @@ No document text and no question is sent to any outside service for this.
 
 ### Long files in the cloud
 
-**Long Context** is a separate option that sends whole files to Google's Gemini 3.8 Flash. It needs a Gemini API key and is only used when you tick it for a prompt.
+**Long Context** is a separate option that sends whole files to Google's Gemini (Gemini 3.8 Flash unless you choose another model in Settings). It needs a Gemini API key and is only used when you tick it for a prompt.
 
 ### Safety
 
@@ -277,11 +282,23 @@ All of these are optional. Each needs its own API key, entered in Settings, and 
 | **Web Search** | One Tavily search, then your local model answers | The search query |
 | **Auto-search** | The app decides whether a prompt needs a search. If unsure, it does not search | The search query, when it searches |
 | **Web Research** | Up to three Tavily searches, then your local model writes the answer with sources | The search queries |
-| **Perplexity** | Perplexity answers the prompt | The prompt |
+| **Perplexity** | Perplexity searches the web and answers the prompt, with sources | The prompt |
 | **Generate Image** | OpenAI creates an image | The prompt |
-| **Long Context** | Gemini 3.8 Flash reads whole files | The prompt and the files |
+| **Long Context** | Gemini reads whole files | The prompt and the files |
 
 API keys are stored encrypted in the browser. They are never included in exports or backups.
+
+### Choosing the cloud models
+
+Cloud services retire models every few months. **Settings → API Configuration** has a model box for each service, so when that happens you type the new name rather than waiting for a new copy of the app. Leave a box blank to use the default:
+
+| Service | Default model | Where to find other names |
+| --- | --- | --- |
+| Perplexity | `perplexity/sonar` | Perplexity's Agent API model list. Names look like `provider/model`, for example `openai/gpt-6-luna` |
+| OpenAI images | `gpt-image-2.6-flare` | OpenAI's image generation guide. `gpt-image-2.6-sunburst` is slower and more detailed |
+| Gemini | `gemini-3.8-flash` | Google's Gemini models page |
+
+If a service no longer offers the model, the error names the model and tells you to change it in Settings. Perplexity is reached through its Agent API, which replaced the Sonar chat API in September 2026.
 
 ## While a reply is being written
 
@@ -433,6 +450,13 @@ npm run vendor
 ```
 
 Run it after changing a library version, or after using a Font Awesome icon the page has not used before. The tests fail if the block is out of date.
+
+The fingerprints for Transformers.js and ONNX Runtime are written by a second script, because those packages are too large to keep in `node_modules`. It downloads them from the npm registry and hashes the files the page uses:
+
+```sh
+npm run integrity:transformers          # after changing TRANSFORMERS_VERSION or ONNX_RUNTIME_WEB_VERSION
+npm run integrity:transformers:check    # confirm the stored fingerprints
+```
 
 Tests need Node.js 22 or newer:
 

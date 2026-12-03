@@ -1,7 +1,7 @@
 {
   "name": "privatellmlens",
   "private": true,
-  "version": "2.7.0",
+  "version": "2.8.0",
   "engines": {
     "node": ">=22"
   },
@@ -11,7 +11,9 @@
     "vendor": "node tools/vendor.cjs",
     "vendor:check": "node tools/vendor.cjs --check",
     "test:browser": "playwright test",
-    "test:all": "npm test && npm run test:browser"
+    "test:all": "npm test && npm run test:browser",
+    "integrity:transformers": "node tools/transformers-integrity.cjs",
+    "integrity:transformers:check": "node tools/transformers-integrity.cjs --check"
   },
   "devDependencies": {
     "@fortawesome/fontawesome-free": "6.5.1",

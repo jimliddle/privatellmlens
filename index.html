@@ -8,8 +8,8 @@
        Remote images, frames, plugins, form posts and <base> are refused, so rendered
        model output or document text cannot pull in or beacon to another site.
        connect-src stays open because the Ollama endpoint is user-configurable. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' http: https: data: blob:; manifest-src 'self' blob: data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="application-version" content="2.7.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' http: https: data: blob:; manifest-src 'self' blob: data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="application-version" content="2.8.0">
   <meta name="theme-color" content="#111827">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1403,6 +1403,8 @@ return He}()
 .fa-solid.fa-calculator{--fa-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V64c0-35.3-28.7-64-64-64H64zM96 64H288c17.7 0 32 14.3 32 32v32c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V96c0-17.7 14.3-32 32-32zm32 160a32 32 0 1 1 -64 0 32 32 0 1 1 64 0zM96 352a32 32 0 1 1 0-64 32 32 0 1 1 0 64zM64 416c0-17.7 14.3-32 32-32h96c17.7 0 32 14.3 32 32s-14.3 32-32 32H96c-17.7 0-32-14.3-32-32zM192 256a32 32 0 1 1 0-64 32 32 0 1 1 0 64zm32 64a32 32 0 1 1 -64 0 32 32 0 1 1 64 0zm64-64a32 32 0 1 1 0-64 32 32 0 1 1 0 64zm32 64a32 32 0 1 1 -64 0 32 32 0 1 1 64 0zM288 448a32 32 0 1 1 0-64 32 32 0 1 1 0 64z'/%3E%3C/svg%3E");width:0.75em}
 .fa-solid.fa-check{--fa-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z'/%3E%3C/svg%3E");width:0.875em}
 .fa-solid.fa-chevron-down{--fa-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z'/%3E%3C/svg%3E");width:1em}
+.fa-solid.fa-chevron-left{--fa-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath d='M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z'/%3E%3C/svg%3E");width:0.625em}
+.fa-solid.fa-chevron-right{--fa-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath d='M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z'/%3E%3C/svg%3E");width:0.625em}
 .fa-solid.fa-chevron-up{--fa-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M233.4 105.4c12.5-12.5 32.8-12.5 45.3 0l192 192c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L256 173.3 86.6 342.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l192-192z'/%3E%3C/svg%3E");width:1em}
 .fa-solid.fa-circle-info{--fa-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336h24V272H216c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24H216c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z'/%3E%3C/svg%3E");width:1em}
 .fa-solid.fa-code-branch{--fa-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M80 104a24 24 0 1 0 0-48 24 24 0 1 0 0 48zm80-24c0 32.8-19.7 61-48 73.3v87.8c18.8-10.9 40.7-17.1 64-17.1h96c35.3 0 64-28.7 64-64v-6.7C307.7 141 288 112.8 288 80c0-44.2 35.8-80 80-80s80 35.8 80 80c0 32.8-19.7 61-48 73.3V160c0 70.7-57.3 128-128 128H176c-35.3 0-64 28.7-64 64v6.7c28.3 12.3 48 40.5 48 73.3c0 44.2-35.8 80-80 80s-80-35.8-80-80c0-32.8 19.7-61 48-73.3V352 153.3C19.7 141 0 112.8 0 80C0 35.8 35.8 0 80 0s80 35.8 80 80zm232 0a24 24 0 1 0 -48 0 24 24 0 1 0 48 0zM80 456a24 24 0 1 0 0-48 24 24 0 1 0 0 48z'/%3E%3C/svg%3E");width:0.875em}
@@ -2011,6 +2013,58 @@ return He}()
     .msg-action-btn.regenerate:hover {
       color: var(--success);
       background: rgba(34, 197, 94, 0.1);
+    }
+
+    .version-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .version-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border-radius: 6px;
+      min-width: 32px;
+      min-height: 28px;
+      cursor: pointer;
+    }
+    .version-btn:disabled { opacity: 0.4; cursor: default; }
+    .version-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-bottom: 6px;
+    }
+    #editBanner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 6px;
+    }
+    #editBanner[hidden] { display: none; }
+    .message.editing { outline: 2px dashed var(--primary); outline-offset: 2px; }
+    #editBanner span { flex: 1; }
+    #editBanner button {
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    body.drag-over #messageHistory {
+      outline: 2px dashed var(--primary);
+      outline-offset: -8px;
     }
 
     .msg-action-btn.branch:hover {
@@ -3828,11 +3882,15 @@ return He}()
           </div>
           <button id="cancelButton" onclick="cancelProcessingFunc()">Cancel</button>
         </div>
+        <div id="editBanner" hidden>
+          <span id="editBannerText">Editing an earlier question. Send replaces it and the replies after it. The old reply is kept as an earlier version.</span>
+          <button type="button" onclick="cancelEdit()">Cancel edit</button>
+        </div>
         <div id="inputRow">
           <div id="inputWrapper">
             <textarea id="userInput" placeholder="Type your message... (Shift+Enter for newline)" rows="1"></textarea>
           </div>
-          <label for="fileInput" class="input-btn" title="Attach files (PDF, PPTX, Text, Code, Images)">
+          <label for="fileInput" class="input-btn" title="Attach files (PDF, Word, PowerPoint, text, Markdown, logs, code, images). You can also drag files onto the chat.">
             <i class="fa-solid fa-paperclip"></i>
           </label>
           <input type="file" id="fileInput" multiple>
@@ -4022,7 +4080,7 @@ return He}()
         <div class="settings-section">
           <h3>API Configuration</h3>
           <div class="setting-row">
-            <span class="setting-label" title="Override the default Ollama address. Leave blank for http://localhost:11434. If pointing to a non-localhost Ollama instance, that server must have OLLAMA_ORIGINS=* set (e.g. in its environment variables) to accept requests when this file is opened directly without a web server.">Ollama Endpoint</span>
+            <span class="setting-label" title="Override the default Ollama address. Leave blank for http://localhost:11434. Ollama must trust this page: set OLLAMA_ORIGINS to the address the page is opened from, for example https://jimliddle.github.io, then restart Ollama.">Ollama Endpoint</span>
             <input type="text" id="customHostname" class="setting-input" placeholder="http://localhost:11434">
           </div>
           <div class="setting-row">
@@ -4033,11 +4091,19 @@ return He}()
             </div>
           </div>
           <div class="setting-row">
+            <span class="setting-label" title="Used by the Perplexity button. Leave blank for the default. Perplexity Agent API names look like provider/model.">Perplexity model</span>
+            <input type="text" id="perplexityModelInput" class="setting-input cloud-model-input" placeholder="perplexity/sonar" autocomplete="off" autocapitalize="off" spellcheck="false" data-default="perplexity/sonar">
+          </div>
+          <div class="setting-row">
             <span class="setting-label">OpenAI API Key<span class="api-key-badge" id="openaiKeyBadge" style="display:none;">Set</span></span>
             <div class="api-key-row">
               <input type="password" id="openaiApiKeyInput" class="setting-input" placeholder="Enter API key">
               <button class="api-key-delete" onclick="clearApiKey('openaiApiKey','openaiApiKeyInput','openaiKeyBadge')" title="Delete key"><i class="fa-solid fa-trash"></i></button>
             </div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label" title="Used by Generate Image. Leave blank for the default.">OpenAI image model</span>
+            <input type="text" id="openaiImageModelInput" class="setting-input cloud-model-input" placeholder="gpt-image-2.6-flare" autocomplete="off" autocapitalize="off" spellcheck="false" data-default="gpt-image-2.6-flare">
           </div>
           <div class="setting-row">
             <span class="setting-label">Tavily API Key<span class="api-key-badge" id="tavilyKeyBadge" style="display:none;">Set</span></span>
@@ -4052,6 +4118,26 @@ return He}()
               <input type="password" id="geminiApiKeyInput" class="setting-input" placeholder="Enter API key (for Long Context)">
               <button class="api-key-delete" onclick="clearApiKey('geminiApiKey','geminiApiKeyInput','geminiKeyBadge')" title="Delete key"><i class="fa-solid fa-trash"></i></button>
             </div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label" title="Used by Long Context. Leave blank for the default.">Gemini model</span>
+            <input type="text" id="geminiModelInput" class="setting-input cloud-model-input" placeholder="gemini-3.8-flash" autocomplete="off" autocapitalize="off" spellcheck="false" data-default="gemini-3.8-flash">
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.45;padding-top:4px;">
+            Leave a model box blank to use the default shown in it. If a service retires its model, the error names the model, and you can type the provider's new model name here.
+          </div>
+        </div>
+        <div class="settings-section">
+          <h3>Typing</h3>
+          <div class="setting-row">
+            <span class="setting-label" title="Saved for this browser only, so a phone and a computer can differ.">Enter key</span>
+            <select id="enterKeySelect" class="setting-input">
+              <option value="send">Sends the message (Shift+Enter adds a new line)</option>
+              <option value="newline">Adds a new line (use the Send button, or Ctrl/Cmd+Enter)</option>
+            </select>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.45;padding-top:4px;">
+            Saved for this browser only. Choose "Adds a new line" on a phone if you often write more than one paragraph.
           </div>
         </div>
         <div class="settings-section">
@@ -4437,15 +4523,41 @@ return He}()
     // ============================================
     // CONFIGURATION & GLOBAL STATE
     // ============================================
-    const PERPLEXITY_ENDPOINT = "https://api.perplexity.ai/chat/completions";
+    // Cloud services retire models often. Each service has a model box in
+    // Settings with the default below, so a retired model is fixed by typing a
+    // new name rather than waiting for a new copy of the app.
+    //
+    // Perplexity ended its Sonar Chat Completions API on 27 September 2026 and
+    // moved to the Agent API, which takes "provider/model" names and needs the
+    // web_search tool switched on to search.
+    //
+    // OpenAI shut gpt-image-1 down on 23 October 2026. gpt-image-2.6-flare is
+    // the fast everyday model OpenAI lists for new work.
+    //
+    // gemini-3.8-flash is the stable Flash model Google recommends as of
+    // November 2026. It thinks before answering by default, and Google advises
+    // leaving temperature, top_p and top_k unset, so none are sent.
+    const PERPLEXITY_ENDPOINT = "https://api.perplexity.ai/v1/agent";
+    const OPENAI_IMAGE_ENDPOINT = "https://api.openai.com/v1/images/generations";
+    const CLOUD_MODELS = {
+      perplexity: { setting: "perplexityModel", input: "perplexityModelInput", fallback: "perplexity/sonar", service: "Perplexity", owner: "Perplexity" },
+      openaiImage: { setting: "openaiImageModel", input: "openaiImageModelInput", fallback: "gpt-image-2.6-flare", service: "OpenAI", owner: "OpenAI" },
+      gemini: { setting: "geminiModel", input: "geminiModelInput", fallback: "gemini-3.8-flash", service: "Gemini", owner: "Google" }
+    };
+    const GEMINI_LONG_CONTEXT_MODEL = CLOUD_MODELS.gemini.fallback;
 
-    // Long Context sends whole files to Google's Gemini. Google retires Flash
-    // models often, so the model is named once here. gemini-3.8-flash is the
-    // stable Flash model Google recommends for new projects as of November 2026.
-    // It thinks before answering by default, and Google advises leaving
-    // temperature, top_p and top_k unset, so none are sent.
-    const GEMINI_LONG_CONTEXT_MODEL = "gemini-3.8-flash";
-    const GEMINI_LONG_CONTEXT_LABEL = "Gemini 3.8 Flash";
+    function cloudModel(kind) {
+      const entry = CLOUD_MODELS[kind];
+      let saved = "";
+      try { saved = String(localStorage.getItem(entry.setting) || "").trim(); } catch (_) {}
+      return saved || entry.fallback;
+    }
+
+    function cleanCloudModelName(value) {
+      // Model names are short identifiers. Anything else is a typing slip.
+      const text = String(value || "").trim();
+      return /^[A-Za-z0-9][A-Za-z0-9._:\/-]{0,127}$/.test(text) ? text : "";
+    }
 
     function geminiEndpoint(model) {
       return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -4459,17 +4571,70 @@ return He}()
       return parts.filter(part => typeof part?.text === "string" && part.thought !== true).map(part => part.text).join("");
     }
 
-    function describeGeminiError(status, body) {
+    function cloudErrorDetail(body) {
       let detail = String(body || "").trim();
-      try { detail = JSON.parse(detail)?.error?.message || detail; } catch (_) {}
-      detail = detail.slice(0, 400);
-      if (status === 404 || /not found|no longer available|is not supported|deprecated/i.test(detail)) {
-        return `Gemini could not use the model ${GEMINI_LONG_CONTEXT_MODEL}. Google may have retired it; check for an updated copy of PrivateLLMLens. (${detail || status})`;
+      let code = "";
+      try {
+        const parsed = JSON.parse(detail);
+        const error = parsed?.error;
+        code = String(error?.code || error?.type || "");
+        detail = (typeof error === "string" ? error : error?.message) || parsed?.message || parsed?.detail || detail;
+        if (typeof detail !== "string") detail = JSON.stringify(detail);
+      } catch (_) {}
+      return { detail: detail.slice(0, 400), code };
+    }
+
+    // One wording for every service, so a retired model always reads the same way.
+    function describeCloudError(kind, status, body, model = cloudModel(kind)) {
+      const entry = CLOUD_MODELS[kind];
+      const { detail, code } = cloudErrorDetail(body);
+      const modelProblem = status === 404
+        || /model_not_found|invalid_model|unknown_model/i.test(code)
+        || /\bmodel\b[^.]*\b(not found|does not exist|no longer available|not available|is not supported|unsupported|deprecated|retired|invalid|unknown)\b/i.test(detail)
+        || /\b(invalid|unknown|unsupported|deprecated|retired) model\b/i.test(detail)
+        || /not found for API version|no longer available|has been (retired|shut down|deprecated)/i.test(detail);
+      if (modelProblem) {
+        const fallbackNote = model === entry.fallback
+          ? "check the provider's current model list and type a new name"
+          : `try the default, ${entry.fallback}, or check the provider's current model list`;
+        return `${entry.service} could not use the model ${model}. ${entry.owner} may have retired it. Change the ${entry.service} model in Settings: ${fallbackNote}. (${detail || status})`;
       }
-      if ((status === 400 && /api key/i.test(detail)) || status === 401 || status === 403) {
-        return `Gemini refused the API key. Check the Gemini key in Settings. (${detail || status})`;
+      if ((status === 400 && /api[ _-]?key|auth/i.test(detail)) || status === 401 || status === 403) {
+        return `${entry.service} refused the API key. Check the ${entry.service} key in Settings. (${detail || status})`;
       }
-      return `Gemini API error ${status}: ${detail}`;
+      return `${entry.service} API error ${status}: ${detail}`;
+    }
+
+    function describeGeminiError(status, body, model = cloudModel("gemini")) {
+      return describeCloudError("gemini", status, body, model);
+    }
+
+    // The Agent API returns a list of output items: a search_results item and a
+    // message whose content holds output_text parts. [n] markers in the text
+    // refer to the search result with id n.
+    function perplexityAgentReply(data) {
+      const output = Array.isArray(data?.output) ? data.output : [];
+      let text = "";
+      const sources = [];
+      for (const item of output) {
+        if (item?.type === "message" && Array.isArray(item.content)) {
+          text += item.content.filter(part => typeof part?.text === "string" && (part.type === "output_text" || part.type === "text" || !part.type)).map(part => part.text).join("");
+        } else if (item?.type === "search_results" && Array.isArray(item.results)) {
+          sources.push(...item.results);
+        }
+      }
+      if (!text && typeof data?.output_text === "string") text = data.output_text;
+      if (!text && typeof data?.choices?.[0]?.message?.content === "string") text = data.choices[0].message.content;
+      const seen = new Set();
+      const citations = sources
+        .map((result, index) => ({ id: Number.isFinite(Number(result?.id)) ? Number(result.id) : index + 1, url: String(result?.url || ""), title: String(result?.title || "") }))
+        .sort((a, b) => a.id - b.id)
+        .filter(result => /^https?:\/\//i.test(result.url) && !seen.has(result.url) && seen.add(result.url))
+        .map(result => (result.title ? { url: result.url, title: result.title } : { url: result.url }));
+      if (!citations.length && Array.isArray(data?.citations)) {
+        for (const url of data.citations) if (typeof url === "string" && /^https?:\/\//i.test(url)) citations.push({ url });
+      }
+      return { text, citations };
     }
     let OLLAMA_ENDPOINT = "http://localhost:11434/api/chat";
     let OLLAMA_TAGS = "http://localhost:11434/api/tags";
@@ -4523,6 +4688,82 @@ return He}()
       return library;
     }
     const pdfLoadingTasks = new WeakMap();
+
+    // In-browser models run on Transformers.js, which loads ONNX Runtime's
+    // WebAssembly build. Both come from jsDelivr, so each file is fetched,
+    // checked against the hash below, and only then run from a blob URL. The
+    // hashes are written by tools/transformers-integrity.cjs from the npm
+    // packages. Model files come from Hugging Face at a fixed commit, so a
+    // change to a model repository cannot reach the app unnoticed.
+    const TRANSFORMERS_VERSION = "4.2.0";
+    const ONNX_RUNTIME_WEB_VERSION = "1.26.0-dev.20260416-b7804b056c";
+    const TRANSFORMERS_BASE_URL = `https://cdn.jsdelivr.net/npm/@huggingface/transformers@${TRANSFORMERS_VERSION}/dist/`;
+    const ONNX_RUNTIME_BASE_URL = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ONNX_RUNTIME_WEB_VERSION}/dist/`;
+    const TRANSFORMERS_INTEGRITY = {
+      "transformers.min.js": "sha384-3TA7bWonh/FGdhkvnr9EMFCoFqikJ5aJQEV8RlUgOmBFIF9z3W+h67aRdQPRxN9d",
+      "ort-wasm-simd-threaded.asyncify.mjs": "sha384-3PtbyJKPDRoZCNL6u5IQ3uw3aYqeALuxedvWoGF8Syni60K8769ZoBCVSyxZVllq",
+      "ort-wasm-simd-threaded.asyncify.wasm": "sha384-ppxy8GpR5oK0pciZqI/PSDs0fl2gPFvA509fIkdyEwIAvXabDahpzW9fPyZq/fLs",
+      "ort-wasm-simd-threaded.mjs": "sha384-CclkOX/Bse5EM7hBknuVBkrt9XxuaHzaSDsqYGa8L7gW9g9aVQJmmeuWugYUKPGs",
+      "ort-wasm-simd-threaded.wasm": "sha384-ac1etqJINZEQKCzyc73jLkiBdavxbNEJ9zaX0uKADcjBIU3+Uj5sx7bW2kasMiZA"
+    };
+    const HF_MODEL_REVISIONS = {
+      "Xenova/all-MiniLM-L6-v2": "751bff37182d3f1213fa05d7196b954e230abad9",
+      "onnx-community/Qwen3.5-0.8B-ONNX": "8fe9dbe3fb39fe902e18df9be84b6a0ac77ae0f6",
+      "onnx-community/Qwen3.5-2B-ONNX-OPT": "ed446636739bf426e73c5a00714fd8e010d36c21"
+    };
+
+    // Source placed at the top of each model worker. It defines
+    // loadVerifiedTransformers(), which returns the Transformers.js module with
+    // ONNX Runtime pointed at verified copies of its own files.
+    function transformersWorkerLoader() {
+      return `
+const TRANSFORMERS_FILES = ${JSON.stringify({
+        library: TRANSFORMERS_BASE_URL + "transformers.min.js",
+        runtimeBase: ONNX_RUNTIME_BASE_URL,
+        integrity: TRANSFORMERS_INTEGRITY
+      })};
+async function fetchVerifiedBlobUrl(url, name, type) {
+  const expected = TRANSFORMERS_FILES.integrity[name];
+  if (!expected) throw new Error('No integrity hash is pinned for ' + name);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Could not download ' + name + ' (' + response.status + '). In-browser models need a connection the first time they load.');
+  const bytes = await response.arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-384', bytes));
+  let binary = '';
+  for (const byte of digest) binary += String.fromCharCode(byte);
+  if ('sha384-' + btoa(binary) !== expected) throw new Error(name + ' did not match its pinned integrity hash and was not loaded.');
+  return URL.createObjectURL(new Blob([bytes], { type }));
+}
+// Transformers.js picks ONNX Runtime's plain build on Safari and the asyncify
+// build elsewhere. Follow the same rule so the verified file is the one used.
+function onnxRuntimeBuild() {
+  if (typeof navigator === 'undefined') return 'ort-wasm-simd-threaded.asyncify';
+  const agent = navigator.userAgent || '';
+  const apple = (navigator.vendor || '').indexOf('Apple') > -1;
+  const safari = apple && !/CriOS|FxiOS|EdgiOS|OPiOS|mercury|brave/i.test(agent) && !agent.includes('Chrome') && !agent.includes('Android');
+  return safari ? 'ort-wasm-simd-threaded' : 'ort-wasm-simd-threaded.asyncify';
+}
+let verifiedTransformers = null;
+function loadVerifiedTransformers() {
+  if (verifiedTransformers) return verifiedTransformers;
+  verifiedTransformers = (async () => {
+    const build = onnxRuntimeBuild();
+    const [libraryUrl, factoryUrl, binaryUrl] = await Promise.all([
+      fetchVerifiedBlobUrl(TRANSFORMERS_FILES.library, 'transformers.min.js', 'text/javascript'),
+      fetchVerifiedBlobUrl(TRANSFORMERS_FILES.runtimeBase + build + '.mjs', build + '.mjs', 'text/javascript'),
+      fetchVerifiedBlobUrl(TRANSFORMERS_FILES.runtimeBase + build + '.wasm', build + '.wasm', 'application/wasm')
+    ]);
+    const library = await import(libraryUrl);
+    const onnx = library.env.backends.onnx;
+    if (!onnx || !onnx.wasm) throw new Error('Transformers.js did not expose its ONNX Runtime settings');
+    onnx.wasm.wasmPaths = { mjs: factoryUrl, wasm: binaryUrl };
+    return library;
+  })();
+  verifiedTransformers.catch(() => { verifiedTransformers = null; });
+  return verifiedTransformers;
+}
+`;
+    }
 
     function assertRequestActive(request) {
       if (request && (request.signal.aborted || request.threadId !== currentThreadId)) {
@@ -6147,10 +6388,56 @@ return He}()
       });
     }
 
+    const threadActivity = thread => Math.max(Number(thread.lastActivity) || 0, Number(thread.created) || 0);
+
     async function listThreads() {
       const records = await storeRequest("threads", "readonly", store => store.getAll());
       const threads = await Promise.all(records.map(openThread));
-      return threads.sort((a, b) => (b.created || 0) - (a.created || 0) || b.id - a.id);
+      const missing = threads.filter(thread => !thread.unreadable && !Number.isFinite(Number(thread.lastActivity)));
+      if (missing.length) {
+        // Threads from before 2.8, or restored from a backup, have no activity
+        // time yet. Work it out once from their newest message.
+        try {
+          const latest = await latestMessageTimes();
+          for (const thread of missing) {
+            thread.lastActivity = Math.max(Number(thread.created) || 0, latest.get(thread.id) || 0);
+            const value = thread.lastActivity;
+            updateThread(thread.id, record => { if (!Number.isFinite(Number(record.lastActivity))) record.lastActivity = value; }).catch(() => {});
+          }
+        } catch (error) {
+          console.warn("Could not work out thread activity", error);
+        }
+      }
+      return threads.sort((a, b) => threadActivity(b) - threadActivity(a) || b.id - a.id);
+    }
+
+    // Newest message time for every thread, read from the indexes alone so no
+    // message has to be decrypted.
+    async function latestMessageTimes() {
+      const threadOf = new Map(), timeOf = new Map(), latest = new Map();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(["messages"], "readonly");
+        const store = tx.objectStore("messages");
+        store.index("threadId").openKeyCursor().onsuccess = event => {
+          const cursor = event.target.result;
+          if (!cursor) return;
+          threadOf.set(cursor.primaryKey, cursor.key);
+          cursor.continue();
+        };
+        store.index("timestamp").openKeyCursor().onsuccess = event => {
+          const cursor = event.target.result;
+          if (!cursor) return;
+          timeOf.set(cursor.primaryKey, cursor.key);
+          cursor.continue();
+        };
+        tx.oncomplete = resolve;
+        tx.onerror = tx.onabort = () => reject(tx.error);
+      });
+      for (const [messageId, threadId] of threadOf) {
+        const time = Number(timeOf.get(messageId)) || 0;
+        if (time > (latest.get(threadId) || 0)) latest.set(threadId, time);
+      }
+      return latest;
     }
 
     async function getThreadRecord(threadId) {
@@ -6184,6 +6471,203 @@ return He}()
       const result = threadUpdateQueue.then(run, run);
       threadUpdateQueue = result.catch(error => { console.error("Could not update thread", threadId, error); });
       return result;
+    }
+
+    // Moving a thread to the top of the list when something happens in it.
+    function touchThreadActivity(threadId, time = Date.now()) {
+      if (!threadId) return Promise.resolve();
+      return updateThread(threadId, thread => {
+        thread.lastActivity = Math.max(Number(thread.lastActivity) || 0, Number(time) || Date.now());
+      }).then(() => {
+        const first = document.querySelector("#threadsList li");
+        if (first && Number(first.dataset.threadId) !== Number(threadId)) loadThreads();
+      }).catch(error => console.warn("Could not record thread activity", error));
+    }
+
+    function rememberCurrentThread() {
+      try {
+        if (currentThreadId) localStorage.setItem("lastThreadId", String(currentThreadId));
+      } catch (_) {}
+    }
+
+    // Unsent text is kept for each thread: in memory straight away, and in the
+    // encrypted thread record shortly after typing stops, so it survives a reload.
+    const threadDrafts = new Map();
+    const draftSaveTimers = new Map();
+    const savedDrafts = new Map();
+
+    function saveDraftNow(threadId) {
+      clearTimeout(draftSaveTimers.get(threadId));
+      draftSaveTimers.delete(threadId);
+      const value = threadDrafts.get(threadId) || "";
+      if ((savedDrafts.get(threadId) ?? null) === value) return Promise.resolve();
+      savedDrafts.set(threadId, value);
+      return updateThread(threadId, thread => {
+        if (value) thread.draft = value;
+        else delete thread.draft;
+      }).catch(error => console.warn("Could not save the unsent text", error));
+    }
+
+    function rememberDraft(threadId = currentThreadId, value = document.getElementById("userInput")?.value || "") {
+      if (!threadId || !db) return;
+      if (value.trim()) threadDrafts.set(threadId, value);
+      else threadDrafts.set(threadId, "");
+      clearTimeout(draftSaveTimers.get(threadId));
+      draftSaveTimers.set(threadId, setTimeout(() => saveDraftNow(threadId), 800));
+    }
+
+    async function restoreDraft(threadId) {
+      const input = document.getElementById("userInput");
+      if (!input || !threadId) return;
+      let value = threadDrafts.get(threadId);
+      if (value === undefined) {
+        const thread = await getThreadRecord(threadId);
+        value = typeof thread?.draft === "string" ? thread.draft : "";
+        savedDrafts.set(threadId, value);
+        if (!threadDrafts.has(threadId)) threadDrafts.set(threadId, value);
+      }
+      // Never overwrite text typed while the thread was opening.
+      if (currentThreadId !== threadId || input.value) return;
+      input.value = value;
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, 200) + "px";
+      updateTokenDisplay({ inputOnly: true });
+    }
+
+    // ---- Earlier versions of a reply ----
+    // Regenerating or editing keeps the reply it replaces as an earlier version
+    // on the new reply, and the arrows above a reply switch between them.
+    const MAX_REPLY_VERSIONS = 20;
+
+    function replyVersionEntry(message, prompt) {
+      const entry = { text: message.text || "", type: message.type || "text", timestamp: message.timestamp };
+      if (message.type === "image" && message.imageData) entry.imageData = message.imageData;
+      if (message.responseTime) entry.responseTime = message.responseTime;
+      if (Array.isArray(message.citations) && message.citations.length) entry.citations = message.citations;
+      if (prompt !== undefined) entry.prompt = String(prompt || "").slice(0, 2000);
+      return entry;
+    }
+
+    function versionsBefore(message, prompt) {
+      if (!message || message.unreadable || message.role !== "assistant") return [];
+      const earlier = Array.isArray(message.versions) ? message.versions : [];
+      return [...earlier, replyVersionEntry(message, prompt)].slice(-MAX_REPLY_VERSIONS);
+    }
+
+    function renderVersionBody(body, entry) {
+      body.innerHTML = "";
+      if (entry.type === "image" && entry.imageData) {
+        const container = document.createElement("div");
+        container.className = "generated-image-container";
+        const img = document.createElement("img");
+        img.src = entry.imageData;
+        img.alt = "Generated Image";
+        container.appendChild(img);
+        body.appendChild(container);
+      } else {
+        body.innerHTML = DOMPurify.sanitize(marked.parse(entry.text || ""));
+        enhanceCodeBlocks(body);
+      }
+    }
+
+    function addVersionSwitcher(messageElem, body, current, versions) {
+      const entries = [...versions, current];
+      let index = entries.length - 1;
+      const bar = document.createElement("div");
+      bar.className = "version-switcher";
+      const previous = document.createElement("button");
+      previous.type = "button";
+      previous.className = "version-btn";
+      previous.innerHTML = '<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>';
+      previous.setAttribute("aria-label", "Show the earlier version");
+      const label = document.createElement("span");
+      label.className = "version-label";
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "version-btn";
+      next.innerHTML = '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
+      next.setAttribute("aria-label", "Show the later version");
+      const note = document.createElement("div");
+      note.className = "version-note";
+      bar.append(previous, label, next);
+      const show = () => {
+        const entry = entries[index];
+        renderVersionBody(body, entry);
+        messageElem.dataset.shownVersion = String(index);
+        messageElem._shownText = entry.text || "";
+        label.textContent = `Version ${index + 1} of ${entries.length}`;
+        previous.disabled = index === 0;
+        next.disabled = index === entries.length - 1;
+        if (index === entries.length - 1) {
+          note.textContent = "";
+          note.style.display = "none";
+        } else {
+          const parts = ["Earlier version"];
+          if (entry.prompt) parts.push(`asked: “${entry.prompt.length > 160 ? entry.prompt.slice(0, 160) + "…" : entry.prompt}”`);
+          if (entry.responseTime) parts.push(entry.responseTime);
+          note.textContent = parts.join(" · ");
+          note.style.display = "";
+        }
+      };
+      previous.onclick = event => { event.stopPropagation(); if (index > 0) { index--; show(); } };
+      next.onclick = event => { event.stopPropagation(); if (index < entries.length - 1) { index++; show(); } };
+      body.insertAdjacentElement("beforebegin", bar);
+      bar.insertAdjacentElement("afterend", note);
+      show();
+      return bar;
+    }
+
+    // Copy the conversation up to and including one message into a new thread,
+    // with its documents. Used by Branch and to keep later turns before an edit
+    // or regenerate removes them.
+    async function copyThreadUpTo(sourceThreadId, messageId, suffix) {
+      const sourceThread = await getThreadRecord(sourceThreadId);
+      const allMessages = await getThreadMessages(sourceThreadId);
+      const target = allMessages.find(message => message.id === messageId);
+      if (!target) return null;
+      const messagesToCopy = allMessages.filter(message => message.timestamp <= target.timestamp);
+      const newThreadId = Date.now();
+      await addThread({
+        id: newThreadId,
+        name: `${sourceThread?.name || "Thread"} ${suffix}`,
+        systemPrompt: sourceThread?.systemPrompt || "",
+        temperature: sourceThread?.temperature,
+        topP: sourceThread?.topP,
+        repeatPenalty: sourceThread?.repeatPenalty,
+        lastActivity: newThreadId
+      });
+      const copies = await Promise.all(messagesToCopy.filter(message => !message.unreadable).map(({ id: _drop, ...message }) =>
+        sealChatRecord("message", { ...message, threadId: newThreadId }, MESSAGE_PUBLIC_FIELDS)));
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(["messages"], "readwrite");
+        const store = tx.objectStore("messages");
+        copies.forEach(copy => store.add(copy));
+        tx.oncomplete = () => resolve();
+        tx.onerror = tx.onabort = () => reject(tx.error || new Error("The copy could not be saved"));
+      });
+      // Documents are re-encrypted with AAD bound to the new thread.
+      const sourceDocuments = await getThreadDocuments(sourceThreadId);
+      for (const source of sourceDocuments) {
+        const payload = {
+          name: source.name,
+          type: source.type,
+          size: source.size,
+          fullText: source.fullText,
+          chunks: source.chunks,
+          tokenEstimate: source.tokenEstimate,
+          embeddingModel: source.embeddingModel,
+          embeddingVersion: source.embeddingVersion,
+          chunkEmbeddings: source.chunkEmbeddings
+        };
+        const encrypted = await encryptDocumentPayload(payload, newThreadId);
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(["documents"], "readwrite");
+          const request = tx.objectStore("documents").add({ threadId: newThreadId, contentHash: source.contentHash, createdAt: Date.now(), ...encrypted });
+          request.onsuccess = resolve;
+          request.onerror = () => reject(request.error);
+        });
+      }
+      return newThreadId;
     }
 
     // Encrypt chats written by versions before 2.5. Each batch is one atomic
@@ -6299,9 +6783,10 @@ return He}()
     function initWebGPUWorker() {
       if (webgpuWorker) return;
 
-      const workerSrc = `
-// Classic worker with a dynamic import from Hugging Face's documented browser
-// CDN entry. This build includes ONNX Runtime's WebGPU execution provider.
+      const workerSrc = transformersWorkerLoader() + `
+// Classic worker. Transformers.js and ONNX Runtime are loaded only after their
+// hashes are checked; this build includes the WebGPU execution provider.
+const MODEL_REVISIONS = ${JSON.stringify(HF_MODEL_REVISIONS)};
 let processor = null;
 let model = null;
 let lib = null;
@@ -6319,11 +6804,13 @@ self.onmessage = async (e) => {
     try {
       const config = msg.config;
       if (!lib) {
-        lib = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.2.0');
+        lib = await loadVerifiedTransformers();
       }
       const { AutoProcessor, Qwen3_5ForConditionalGeneration } = lib;
-      processor = await AutoProcessor.from_pretrained(config.modelId, { progress_callback: progressCallback });
+      const revision = MODEL_REVISIONS[config.modelId] || 'main';
+      processor = await AutoProcessor.from_pretrained(config.modelId, { revision, progress_callback: progressCallback });
       model = await Qwen3_5ForConditionalGeneration.from_pretrained(config.modelId, {
+        revision,
         dtype: config.dtype,
         device: 'webgpu',
         progress_callback: progressCallback,
@@ -6883,8 +7370,17 @@ self.onmessage = async (e) => {
       if (!db) return;
       resetComposerForThreadChange();
       
+      const input = document.getElementById("userInput");
+      if (currentThreadId) {
+        rememberDraft(currentThreadId, input.value);
+        saveDraftNow(currentThreadId);
+        input.value = "";
+        input.style.height = "auto";
+      }
+      cancelEdit({ keepText: true });
       addThread({ name: threadName, systemPrompt }).then(threadId => {
         currentThreadId = threadId;
+        rememberCurrentThread();
         loadThreads();
         loadMessages();
         renderDocumentWorkspace();
@@ -7003,8 +7499,19 @@ self.onmessage = async (e) => {
     }
 
     function selectThread(threadId) {
+      const previousThreadId = currentThreadId;
+      const input = document.getElementById("userInput");
+      if (previousThreadId && Number(threadId) !== previousThreadId) {
+        rememberDraft(previousThreadId, input.value);
+        saveDraftNow(previousThreadId);
+        input.value = "";
+        input.style.height = "auto";
+        cancelEdit({ keepText: true });
+      }
       resetComposerForThreadChange();
       currentThreadId = Number(threadId);
+      rememberCurrentThread();
+      restoreDraft(currentThreadId);
       loadMessages();
       renderDocumentWorkspace();
       updateThreadSelectionUI();
@@ -7148,7 +7655,7 @@ self.onmessage = async (e) => {
     }
 
     function createMessageElement(msg) {
-      const { id, role, text, type, fileName, imageData, responseTime, citations, searchGrounded, searchRouting, documentMode, documentCoverage, documentRetrieval, documentShortened } = msg;
+      const { id, role, text, type, fileName, imageData, responseTime, citations, searchGrounded, searchRouting, documentMode, documentCoverage, documentRetrieval, documentShortened, versions } = msg;
       
       const messageElem = document.createElement("div");
       messageElem.className = `message ${role === "user" ? "user-message" : "assistant-message"}`;
@@ -7167,7 +7674,7 @@ self.onmessage = async (e) => {
         copyBtn.onclick = async (ev) => {
           ev.stopPropagation();
           try {
-            await copyPlainText(text || "");
+            await copyPlainText(messageElem._shownText ?? text ?? "");
             copyBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
             copyBtn.classList.add("copied");
             setTimeout(() => {
@@ -7184,17 +7691,11 @@ self.onmessage = async (e) => {
           const editBtn = document.createElement("button");
           editBtn.className = "msg-action-btn edit";
           editBtn.innerHTML = '<i class="fa-solid fa-pencil"></i>';
-          editBtn.title = "Edit and resubmit (removes this message and all subsequent)";
-          editBtn.onclick = async (ev) => {
+          editBtn.title = "Edit and resend (the old reply is kept as an earlier version)";
+          editBtn.setAttribute("aria-label", "Edit and resend");
+          editBtn.onclick = (ev) => {
             ev.stopPropagation();
-            await deleteMessageAndSubsequent(id);
-            const allMsgs = [...document.getElementById("messageHistory").querySelectorAll(".message")];
-            const idx = allMsgs.findIndex(m => m.dataset.messageId == id);
-            if (idx >= 0) allMsgs.slice(idx).forEach(m => m.remove());
-            const userInput = document.getElementById("userInput");
-            userInput.value = text || "";
-            userInput.focus();
-            updateTokenDisplay();
+            startEdit(id, text || "");
           };
           div.appendChild(editBtn);
         }
@@ -7203,15 +7704,13 @@ self.onmessage = async (e) => {
           const regenBtn = document.createElement("button");
           regenBtn.className = "msg-action-btn regenerate";
           regenBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i>';
-          regenBtn.title = "Regenerate (removes this response and all subsequent messages)";
+          regenBtn.title = "Regenerate (this reply is kept as an earlier version)";
+          regenBtn.setAttribute("aria-label", "Regenerate");
           regenBtn.onclick = async (ev) => {
             ev.stopPropagation();
-            if (!confirm("Regenerate this response? This will remove it and any messages after it.")) return;
-            await deleteMessageAndSubsequent(id);
-            const allMsgs = [...document.getElementById("messageHistory").querySelectorAll(".message")];
-            const idx = allMsgs.findIndex(m => m.dataset.messageId == id);
-            if (idx >= 0) allMsgs.slice(idx).forEach(m => m.remove());
-            regenerateResponse(messageElem);
+            const previousVersions = await prepareRegenerate(id);
+            if (!previousVersions) return;
+            regenerateResponse({ previousVersions });
           };
           div.appendChild(regenBtn);
         }
@@ -7236,7 +7735,12 @@ self.onmessage = async (e) => {
       messageElem.appendChild(makeActionsDiv()); // top
       
       // Content
-      if (type === 'image' && imageData) {
+      if (role === "assistant" && Array.isArray(versions) && versions.length) {
+        const body = document.createElement("div");
+        body.className = "message-version-body";
+        messageElem.appendChild(body);
+        addVersionSwitcher(messageElem, body, replyVersionEntry(msg), versions);
+      } else if (type === 'image' && imageData) {
         const fileLabel = document.createElement("div");
         fileLabel.textContent = fileName ? `📎 ${fileName}` : (role === "assistant" ? "🎨 Generated Image" : "📎 Image");
         fileLabel.style.marginBottom = "8px";
@@ -7480,6 +7984,7 @@ self.onmessage = async (e) => {
             console.error("Could not attach live copy action:", err);
           } finally {
             noteDataStored();
+            touchThreadActivity(threadId, messageObj.timestamp);
             resolve(messageId);
           }
         };
@@ -7729,7 +8234,7 @@ self.onmessage = async (e) => {
     // phone. That work starts as soon as a file is attached, so most of it is
     // done while the question is being typed. Nothing is stored until the
     // message is sent: removing the file stops the work and discards it.
-    const ATTACHMENT_PREP_TYPES = new Set(["pdf", "docx", "pptx", "txt", "html", "python", "csv", "json"]);
+    const ATTACHMENT_PREP_TYPES = new Set(["pdf", "docx", "pptx", "txt", "html", "python", "code", "csv", "json"]);
     let attachmentPrepQueue = Promise.resolve();
     const idleWaiters = new Set();
 
@@ -7879,7 +8384,7 @@ self.onmessage = async (e) => {
     }
 
     function attachmentPreviewItem(attachment, remove) {
-      const icons = { pdf: "fa-file-pdf", pptx: "fa-file-powerpoint", docx: "fa-file-word", image: "fa-image", python: "fa-file-code", csv: "fa-file-csv", json: "fa-file-code", html: "fa-file-code" };
+      const icons = { pdf: "fa-file-pdf", pptx: "fa-file-powerpoint", docx: "fa-file-word", image: "fa-image", python: "fa-file-code", code: "fa-file-code", csv: "fa-file-csv", json: "fa-file-code", html: "fa-file-code" };
       const item = document.createElement("div");
       item.className = "attachment-item";
       const icon = document.createElement("i");
@@ -7925,6 +8430,12 @@ self.onmessage = async (e) => {
       }
     }
 
+    // Plain-text formats read as they are. Code keeps its own label so the
+    // preview shows a code icon.
+    const TEXT_FILE_EXTENSIONS = new Set(["md", "markdown", "mdown", "mkd", "rst", "adoc", "org", "tex", "log", "out", "err", "tsv", "ini", "cfg", "conf", "env", "properties", "srt", "vtt"]);
+    const CODE_FILE_EXTENSIONS = new Set(["js", "mjs", "cjs", "jsx", "ts", "tsx", "java", "kt", "kts", "scala", "groovy", "c", "h", "cc", "cpp", "cxx", "hpp", "hh", "cs", "fs", "go", "rs", "rb", "php", "pl", "pm", "lua", "r", "jl", "swift", "m", "mm", "dart", "ex", "exs", "erl", "hs", "clj", "sh", "bash", "zsh", "fish", "ps1", "bat", "cmd", "sql", "yaml", "yml", "toml", "xml", "xsd", "xsl", "svg", "css", "scss", "sass", "less", "vue", "svelte", "gradle", "cmake", "mk", "dockerfile", "tf", "hcl", "proto", "graphql", "gql", "ipynb", "diff", "patch"]);
+    const CODE_FILE_NAMES = new Set(["dockerfile", "makefile", "cmakelists.txt", "gemfile", "rakefile", "procfile", "jenkinsfile"]);
+
     function detectAttachmentType(file) {
       const name = file.name.toLowerCase();
       if (name.endsWith(".ppt")) return "legacy-ppt";
@@ -7936,47 +8447,53 @@ self.onmessage = async (e) => {
       if (name.endsWith(".py")) return "python";
       if (name.endsWith(".csv") || file.type === "text/csv") return "csv";
       if (name.endsWith(".json") || file.type === "application/json") return "json";
+      const extension = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1) : "";
+      if (CODE_FILE_EXTENSIONS.has(extension) || CODE_FILE_NAMES.has(name)) return "code";
+      if (TEXT_FILE_EXTENSIONS.has(extension)) return "txt";
       if (file.type === "text/plain" || name.endsWith(".txt")) return "txt";
       if (file.type.startsWith("image/")) return "image";
+      if (file.type.startsWith("text/")) return "txt";
       return "unsupported";
     }
 
-    document.getElementById("fileInput").addEventListener("change", function(e) {
+    // Files chosen with the paperclip or dropped on the chat go through here.
+    function addSelectedFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
       // Multi-file mode — supported locally and by explicit Long Context mode.
-      if (e.target.files.length > 1 || (document.getElementById("longContextCheckbox").checked && e.target.files.length > 0)) {
+      if (files.length > 1 || document.getElementById("longContextCheckbox").checked) {
         clearPendingAttachment();
         let legacyPptSkipped = false;
         let legacyDocSkipped = false;
-        for (const file of e.target.files) {
+        const unsupported = [];
+        for (const file of files) {
           if (file.type.startsWith("image/")) continue; // images not supported in LC mode
           const type = detectAttachmentType(file);
           if (type === "legacy-ppt") { legacyPptSkipped = true; continue; }
           if (type === "legacy-doc") { legacyDocSkipped = true; continue; }
-          if (type === "unsupported" || type === "image") continue;
+          if (type === "unsupported") { unsupported.push(file.name); continue; }
+          if (type === "image") continue;
           pendingAttachments.push({ type, fileName: file.name, file, reader: null, cancelled: false });
         }
         if (legacyPptSkipped) alert("Legacy .ppt files cannot be parsed safely in-browser. Please save or export them as .pptx or PDF first.");
         if (legacyDocSkipped) alert("Legacy .doc files cannot be parsed safely in-browser. Please save or export them as .docx or PDF first.");
+        if (unsupported.length) alert(`These files are not a type PrivateLLMLens can read, so they were left out: ${unsupported.slice(0, 8).join(", ")}${unsupported.length > 8 ? "…" : ""}`);
         showMultiAttachmentPreview();
-        e.target.value = "";
         return;
       }
 
       // Single-file mode (all other paths)
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = files[0];
 
       clearPendingAttachment();
       const detectedType = detectAttachmentType(file);
 
       if (detectedType === "legacy-ppt") {
         alert("Legacy .ppt files cannot be parsed safely in-browser. Please save or export this presentation as .pptx or PDF first.");
-        e.target.value = "";
         return;
       }
       if (detectedType === "legacy-doc") {
         alert("Legacy .doc files cannot be parsed safely in-browser. Please save or export this document as .docx or PDF first.");
-        e.target.value = "";
         return;
       }
       
@@ -7993,8 +8510,8 @@ self.onmessage = async (e) => {
       } else if (detectedType === "txt") {
         pendingAttachment = { type: 'txt', fileName: file.name, file, reader: null, cancelled: false };
         showPendingAttachmentPreview(pendingAttachment);
-      } else if (detectedType === "python") {
-        pendingAttachment = { type: 'python', fileName: file.name, file, reader: null, cancelled: false };
+      } else if (detectedType === "python" || detectedType === "code") {
+        pendingAttachment = { type: detectedType, fileName: file.name, file, reader: null, cancelled: false };
         showPendingAttachmentPreview(pendingAttachment);
       } else if (detectedType === "csv") {
         pendingAttachment = { type: 'csv', fileName: file.name, file, reader: null, cancelled: false };
@@ -8022,11 +8539,48 @@ self.onmessage = async (e) => {
         pendingAttachment = { type: 'pdf', fileName: file.name, file, reader: null, cancelled: false };
         showPendingAttachmentPreview(pendingAttachment);
       } else {
-        alert("Unsupported file type: " + file.type);
+        alert(`PrivateLLMLens cannot read ${file.name}. It reads PDF, Word, PowerPoint, text, Markdown, logs, code, CSV, JSON, HTML and images.`);
       }
-      
+    }
+
+    document.getElementById("fileInput").addEventListener("change", function(e) {
+      addSelectedFiles(e.target.files);
       e.target.value = "";
     });
+
+    // Drag files from the desktop onto the conversation or the message box.
+    (() => {
+      let dragDepth = 0;
+      const carriesFiles = event => Array.from(event.dataTransfer?.types || []).includes("Files");
+      const reset = () => { dragDepth = 0; document.body.classList.remove("drag-over"); };
+      const zone = document.getElementById("chatContainer") || document.querySelector("main") || document.body;
+      zone.addEventListener("dragenter", event => {
+        if (!carriesFiles(event)) return;
+        event.preventDefault();
+        dragDepth++;
+        document.body.classList.add("drag-over");
+      });
+      zone.addEventListener("dragover", event => {
+        if (!carriesFiles(event)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+      });
+      zone.addEventListener("dragleave", event => {
+        if (!carriesFiles(event)) return;
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (!dragDepth) document.body.classList.remove("drag-over");
+      });
+      zone.addEventListener("drop", event => {
+        if (!carriesFiles(event)) return;
+        event.preventDefault();
+        reset();
+        if (document.body.classList.contains("vault-locked")) return;
+        addSelectedFiles(event.dataTransfer.files);
+      });
+      // A file dropped outside the zone must not make the browser leave the app.
+      window.addEventListener("dragover", event => { if (carriesFiles(event)) event.preventDefault(); });
+      window.addEventListener("drop", event => { if (carriesFiles(event)) { event.preventDefault(); reset(); } });
+    })();
 
     // ============================================
     // PROCESSING FUNCTIONS
@@ -8068,7 +8622,7 @@ self.onmessage = async (e) => {
     async function readFullFileContent(attachment, placeholder) {
       const requestContext = activeRequestController;
       assertRequestActive(requestContext);
-      if (['txt', 'html', 'python', 'csv', 'json'].includes(attachment.type)) {
+      if (['txt', 'html', 'python', 'code', 'csv', 'json'].includes(attachment.type)) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = e => resolve(e.target.result);
@@ -9398,15 +9952,17 @@ User: Write a polite reply to this email
       documentEmbeddingProgressPlaceholder = placeholder || null;
       if (documentEmbeddingWorker) return documentEmbeddingWorker;
 
-      const workerSource = `
+      const workerSource = transformersWorkerLoader() + `
 let extractor = null;
 const MODEL = ${JSON.stringify(DOCUMENT_EMBEDDING_MODEL)};
+const REVISION = ${JSON.stringify(HF_MODEL_REVISIONS[DOCUMENT_EMBEDDING_MODEL] || "main")};
 async function ensureExtractor() {
   if (extractor) return extractor;
   self.postMessage({ type: 'stage', stage: 'library' });
-  const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.2.0');
+  const { pipeline } = await loadVerifiedTransformers();
   self.postMessage({ type: 'stage', stage: 'model' });
   extractor = await pipeline('feature-extraction', MODEL, {
+    revision: REVISION,
     device: 'wasm',
     dtype: 'q8',
     progress_callback: (info) => {
@@ -10352,12 +10908,89 @@ JSON array:` }],
     }
 
     // ============================================
+    // REGENERATE RESPONSE AND EDIT, KEEPING EARLIER VERSIONS
+    // ============================================
+    function removeRenderedMessagesFrom(messageId) {
+      const shown = [...document.getElementById("messageHistory").querySelectorAll(".message")];
+      const index = shown.findIndex(element => Number(element.dataset.messageId) === Number(messageId));
+      if (index >= 0) shown.slice(index).forEach(element => element.remove());
+    }
+
+    // Returns the versions to carry onto the new reply, or null if cancelled.
+    async function prepareRegenerate(messageId) {
+      if (!db || !currentThreadId) return null;
+      const threadId = currentThreadId;
+      const messages = await getThreadMessages(threadId);
+      const index = messages.findIndex(message => message.id === messageId);
+      if (index < 0) return null;
+      const later = messages.slice(index + 1);
+      if (later.length) {
+        if (!confirm("Regenerate this reply? It is kept as an earlier version. The messages after it are moved to a copy of this thread, so nothing is lost.")) return null;
+        await copyThreadUpTo(threadId, messages[messages.length - 1].id, "(before regenerate)");
+        loadThreads();
+      }
+      const previous = versionsBefore(messages[index]);
+      await deleteMessageAndSubsequent(messageId);
+      removeRenderedMessagesFrom(messageId);
+      return previous;
+    }
+
+    // Editing puts the question back in the box. Nothing is removed until the
+    // edited question is sent, so cancelling or switching threads loses nothing.
+    let editTarget = null;
+
+    function startEdit(messageId, text) {
+      const input = document.getElementById("userInput");
+      editTarget = { threadId: currentThreadId, messageId };
+      input.value = String(text || "").replace(/\n\[Attached: [^\]]*\]/g, "");
+      input.dispatchEvent(new Event("input"));
+      document.getElementById("editBanner").hidden = false;
+      document.querySelectorAll(".message.editing").forEach(element => element.classList.remove("editing"));
+      document.querySelector(`.message[data-message-id="${Number(messageId)}"]`)?.classList.add("editing");
+      input.focus();
+    }
+
+    function cancelEdit({ keepText = false } = {}) {
+      if (!editTarget) return;
+      editTarget = null;
+      document.getElementById("editBanner").hidden = true;
+      document.querySelectorAll(".message.editing").forEach(element => element.classList.remove("editing"));
+      if (!keepText) {
+        const input = document.getElementById("userInput");
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+      }
+    }
+
+    // Called by Send. Keeps the old reply as an earlier version and, if more
+    // turns followed, a copy of the whole conversation before removing them.
+    async function applyPendingEdit() {
+      const target = editTarget;
+      cancelEdit({ keepText: true });
+      if (!target || target.threadId !== currentThreadId) return null;
+      const messages = await getThreadMessages(target.threadId);
+      const index = messages.findIndex(message => message.id === target.messageId);
+      if (index < 0) return null;
+      const tail = messages.slice(index);
+      const reply = tail[1]?.role === "assistant" ? tail[1] : null;
+      if (tail.length > (reply ? 2 : 1)) {
+        await copyThreadUpTo(target.threadId, messages[messages.length - 1].id, "(before edit)");
+        loadThreads();
+      }
+      const oldQuestion = String(tail[0].text || "").replace(/\n\[Attached: [^\]]*\]/g, "");
+      const previous = reply ? versionsBefore(reply, oldQuestion) : null;
+      await deleteMessageAndSubsequent(target.messageId);
+      removeRenderedMessagesFrom(target.messageId);
+      return previous;
+    }
+
+    // ============================================
     // REGENERATE RESPONSE
     // ============================================
     // Regenerate re-runs the normal Send pipeline for the last user prompt, so
     // memories, context summary, search, tools, images and WebGPU all behave
     // exactly as they do for a first answer.
-    async function regenerateResponse() {
+    async function regenerateResponse(options = {}) {
       if (!db || !currentThreadId) return;
       const messages = await getThreadMessages(currentThreadId);
       const lastUser = [...messages].reverse().find(message => message.role === "user");
@@ -10367,6 +11000,7 @@ JSON array:` }],
       }
       return sendMessage({
         kind: "regenerate",
+        previousVersions: Array.isArray(options?.previousVersions) ? options.previousVersions : null,
         promptText: String(lastUser.text || "").trim(),
         image: lastUser.type === "image" && lastUser.imageData ? { content: lastUser.imageData, fileName: lastUser.fileName || "Image" } : null
       });
@@ -10376,68 +11010,8 @@ JSON array:` }],
     // CONVERSATION BRANCHING
     // ============================================
     async function branchFromMessage(messageId) {
-      // Get current thread metadata
-      const currentThread = await getThreadRecord(currentThreadId);
-
-      // Get target message to find its timestamp
-      const targetMsg = await new Promise(resolve => {
-        const tx = db.transaction(["messages"], "readonly");
-        tx.objectStore("messages").get(messageId).onsuccess = e => resolve(e.target.result);
-      });
-      if (!targetMsg) return;
-
-      // Collect all messages up to and including the target
-      const allMessages = await getThreadMessages(currentThreadId);
-      const messagesToCopy = allMessages.filter(m => m.timestamp <= targetMsg.timestamp);
-
-      // Create the new thread
-      const newThreadId = Date.now();
-      const newThreadName = `${currentThread?.name || "Thread"} (branch)`;
-
-      await addThread({
-        id: newThreadId,
-        name: newThreadName,
-        systemPrompt: currentThread?.systemPrompt || "",
-        temperature: currentThread?.temperature,
-        topP: currentThread?.topP,
-        repeatPenalty: currentThread?.repeatPenalty
-      });
-
-      // Copy messages into the new thread (preserve timestamps, drop old IDs)
-      const copies = await Promise.all(messagesToCopy.filter(message => !message.unreadable).map(({ id: _drop, ...message }) =>
-        sealChatRecord("message", { ...message, threadId: newThreadId }, MESSAGE_PUBLIC_FIELDS)));
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(["messages"], "readwrite");
-        const store = tx.objectStore("messages");
-        copies.forEach(copy => store.add(copy));
-        tx.oncomplete = () => resolve();
-        tx.onerror = tx.onabort = () => reject(tx.error || new Error("The branch could not be saved"));
-      });
-
-      // Branches inherit the document workspace, re-encrypted with AAD bound to the new thread.
-      const sourceDocuments = await getThreadDocuments(currentThreadId);
-      for (const source of sourceDocuments) {
-        const payload = {
-          name: source.name,
-          type: source.type,
-          size: source.size,
-          fullText: source.fullText,
-          chunks: source.chunks,
-          tokenEstimate: source.tokenEstimate,
-          embeddingModel: source.embeddingModel,
-          embeddingVersion: source.embeddingVersion,
-          chunkEmbeddings: source.chunkEmbeddings
-        };
-        const encrypted = await encryptDocumentPayload(payload, newThreadId);
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(["documents"], "readwrite");
-          const request = tx.objectStore("documents").add({ threadId: newThreadId, contentHash: source.contentHash, createdAt: Date.now(), ...encrypted });
-          request.onsuccess = resolve;
-          request.onerror = () => reject(request.error);
-        });
-      }
-
-      // Navigate to the new branch thread
+      const newThreadId = await copyThreadUpTo(currentThreadId, messageId, "(branch)");
+      if (!newThreadId) return;
       await loadThreads();
       selectThread(newThreadId);
     }
@@ -10474,6 +11048,7 @@ JSON array:` }],
 
       implicitThreadCreationPromise = addThread({ name: "New Thread", systemPrompt: "" }).then(threadId => {
         currentThreadId = threadId;
+        rememberCurrentThread();
         loadThreads();
         renderDocumentWorkspace();
         return threadId;
@@ -10508,6 +11083,17 @@ JSON array:` }],
         console.error("Could not create thread:", err);
         alert(`Could not create a new thread: ${err.message}`);
         return;
+      }
+      let previousVersions = Array.isArray(replay?.previousVersions) && replay.previousVersions.length ? replay.previousVersions : null;
+      if (!replay && editTarget) {
+        try {
+          previousVersions = await applyPendingEdit();
+        } catch (err) {
+          sendSubmissionPending = false;
+          console.error("Could not apply the edit:", err);
+          alert(`Could not replace the earlier question: ${err.message}`);
+          return;
+        }
       }
       const requestController = beginForegroundRequest(replay?.kind === "regenerate" ? "Regenerating response…" : answerNow ? "Generating direct answer…" : undefined);
       requestContext = requestController;
@@ -10663,7 +11249,9 @@ JSON array:` }],
             throw new Error("Please set your Perplexity API key in Settings");
           }
           
-          modelUsed = "Perplexity";
+          const perplexityModel = cloudModel("perplexity");
+          modelUsed = `Perplexity ${perplexityModel}`;
+          setProcessingLabel(placeholder, "Searching the web", "Perplexity");
           const response = await awaitForRequest(requestContext, (fetchForRequest(requestController, PERPLEXITY_ENDPOINT, {
             method: "POST",
             headers: {
@@ -10672,23 +11260,21 @@ JSON array:` }],
               "X-Pplx-Integration": "privatellmlens"
             },
             body: JSON.stringify({
-              model: "sonar",
-              messages: [
-                { role: "system", content: "Be precise and concise." },
-                { role: "user", content: promptText }
-              ]
+              model: perplexityModel,
+              instructions: "Be precise and concise. Cite your sources.",
+              input: promptText,
+              tools: [{ type: "web_search" }]
             })
           })));
           
           if (!response.ok) {
-            throw new Error(`Perplexity API error: ${await awaitForRequest(requestContext, (response.text()))}`);
+            throw new Error(describeCloudError("perplexity", response.status, await awaitForRequest(requestContext, (response.text())), perplexityModel));
           }
           
           const data = await awaitForRequest(requestContext, (response.json()));
-          finalReply = data.choices?.[0]?.message?.content || "No response";
-          if (data.citations) {
-            finalCitations = data.citations.map(url => ({ url }));
-          }
+          const perplexityReply = perplexityAgentReply(data);
+          finalReply = perplexityReply.text || "No response";
+          finalCitations = perplexityReply.citations;
           
         } else if (generateImageChecked) {
           // OpenAI Image Generation
@@ -10697,15 +11283,17 @@ JSON array:` }],
             throw new Error("Please set your OpenAI API key in Settings");
           }
           
-          modelUsed = "gpt-image-1";
-          const response = await awaitForRequest(requestContext, (fetchForRequest(requestController, "https://api.openai.com/v1/images/generations", {
+          const imageModel = cloudModel("openaiImage");
+          modelUsed = imageModel;
+          setProcessingLabel(placeholder, "Drawing", imageModel);
+          const response = await awaitForRequest(requestContext, (fetchForRequest(requestController, OPENAI_IMAGE_ENDPOINT, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               "Authorization": `Bearer ${apiKey}`
             },
             body: JSON.stringify({
-              model: "gpt-image-1",
+              model: imageModel,
               prompt: promptText,
               n: 1,
               size: "1024x1024"
@@ -10713,7 +11301,7 @@ JSON array:` }],
           })));
           
           if (!response.ok) {
-            throw new Error(`OpenAI API error: ${await awaitForRequest(requestContext, (response.text()))}`);
+            throw new Error(describeCloudError("openaiImage", response.status, await awaitForRequest(requestContext, (response.text())), imageModel));
           }
           
           const data = await awaitForRequest(requestContext, (response.json()));
@@ -10726,6 +11314,7 @@ JSON array:` }],
               text: "Generated image",
               type: "image",
               imageData: dataUrl,
+              versions: previousVersions || undefined,
               timestamp: Date.now()
             }, requestController.threadId, requestController)));
           } else if (data.data?.[0]?.url) {
@@ -10754,6 +11343,7 @@ JSON array:` }],
                 text: "Generated image",
                 type: "image",
                 imageData: dataUrl,
+                versions: previousVersions || undefined,
                 timestamp: Date.now()
               }, requestController.threadId, requestController)));
             } else {
@@ -10768,7 +11358,8 @@ JSON array:` }],
             throw new Error("Please set your Gemini API key in Settings");
           }
 
-          modelUsed = GEMINI_LONG_CONTEXT_MODEL;
+          const geminiModel = cloudModel("gemini");
+          modelUsed = geminiModel;
 
           setProcessingLabel(placeholder, "Reading file");
 
@@ -10787,9 +11378,9 @@ JSON array:` }],
             fullPrompt += `\n\n--- BEGIN UNTRUSTED FILE: ${att.fileName} ---\n${fullContent}\n--- END UNTRUSTED FILE: ${att.fileName} ---`;
           }
 
-          setProcessingLabel(placeholder, "Thinking", GEMINI_LONG_CONTEXT_LABEL);
+          setProcessingLabel(placeholder, "Thinking", geminiModel);
 
-          const geminiResponse = await awaitForRequest(requestContext, (fetchForRequest(requestController, geminiEndpoint(GEMINI_LONG_CONTEXT_MODEL), {
+          const geminiResponse = await awaitForRequest(requestContext, (fetchForRequest(requestController, geminiEndpoint(geminiModel), {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": geminiApiKey },
             body: JSON.stringify({
@@ -10798,7 +11389,7 @@ JSON array:` }],
           })));
 
           if (!geminiResponse.ok) {
-            throw new Error(describeGeminiError(geminiResponse.status, await awaitForRequest(requestContext, (geminiResponse.text()))));
+            throw new Error(describeGeminiError(geminiResponse.status, await awaitForRequest(requestContext, (geminiResponse.text())), geminiModel));
           }
 
           const geminiData = await awaitForRequest(requestContext, (geminiResponse.json()));
@@ -11099,6 +11690,13 @@ JSON array:` }],
           if (!generateImageChecked) {
             enhanceCodeBlocks(placeholder);
           }
+          if (previousVersions && !generateImageChecked) {
+            const body = document.createElement("div");
+            body.className = "message-version-body";
+            placeholder.innerHTML = "";
+            placeholder.appendChild(body);
+            addVersionSwitcher(placeholder, body, { text: stripThinkTags(finalReply), type: "text" }, previousVersions);
+          }
         }
         
         // "Answer now" nudge when clarification was asked
@@ -11198,6 +11796,7 @@ JSON array:` }],
             documentRetrieval,
             documentShortened: documentShortened || undefined,
             stats: generationStats || undefined,
+            versions: previousVersions || undefined,
             timestamp: Date.now()
           }, requestController.threadId, requestController)));
         }
@@ -11387,7 +11986,7 @@ JSON array:` }],
     // ============================================
     // EXPORT / IMPORT
     // ============================================
-    const PORTABLE_SETTING_NAMES = ["theme", "layoutMode", "textChunkSize", "contextWindow", "modelContext", "defaultModel", "autoTitle", "autoSummarise", "useMemories", "learnMemories", "suggestedFollowUps", "autoFactCheck", "webgpuEnabled"];
+    const PORTABLE_SETTING_NAMES = ["theme", "layoutMode", "textChunkSize", "contextWindow", "modelContext", "defaultModel", "autoTitle", "autoSummarise", "useMemories", "learnMemories", "suggestedFollowUps", "autoFactCheck", "webgpuEnabled", "perplexityModel", "openaiImageModel", "geminiModel"];
     const WORKSPACE_BACKUP_FORMAT = "PrivateLLMLens.encrypted-workspace";
     const BACKUP_ITERATIONS = 310000;
     let pendingBackupImport = null;
@@ -11428,6 +12027,7 @@ JSON array:` }],
         if (["textChunkSize", "contextWindow", "modelContext"].includes(name) && (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 1000000)) return;
         if (name === "modelContext" && !["8192", "16384", "32768"].includes(value)) return;
         if (name === "defaultModel" && value.length > 300) return;
+        if (["perplexityModel", "openaiImageModel", "geminiModel"].includes(name) && !cleanCloudModelName(value)) return;
         if (name.startsWith("auto") || ["useMemories", "learnMemories", "suggestedFollowUps", "webgpuEnabled"].includes(name)) {
           if (!["true", "false"].includes(value)) return;
         }
@@ -11500,6 +12100,7 @@ JSON array:` }],
         if (!object(message) || !threadIds.has(message.threadId) || !["user", "assistant", "system", "tool"].includes(message.role) || typeof message.text !== "string" || !Number.isFinite(message.timestamp)) invalid();
         if (message.citations !== undefined && (!Array.isArray(message.citations) || message.citations.some(citation => !object(citation)))) invalid();
         if (message.imageData !== undefined && typeof message.imageData !== "string") invalid();
+        if (message.versions !== undefined && (!Array.isArray(message.versions) || message.versions.length > MAX_REPLY_VERSIONS || message.versions.some(version => !object(version) || typeof version.text !== "string" || (version.imageData !== undefined && typeof version.imageData !== "string") || (version.citations !== undefined && !Array.isArray(version.citations))))) invalid();
       });
       const documents = data.documents || [], memories = data.memories || [];
       if (!Array.isArray(documents) || !Array.isArray(memories)) invalid();
@@ -11677,6 +12278,11 @@ JSON array:` }],
       document.getElementById("contextWindowInput").value = localStorage.getItem("contextWindow") || "10";
       syncModelContextControls();
       document.getElementById("customHostname").value = localStorage.getItem("ollamaEndpoint") || "";
+      document.getElementById("enterKeySelect").value = localStorage.getItem("enterKey") === "newline" ? "newline" : "send";
+      for (const entry of Object.values(CLOUD_MODELS)) {
+        const saved = String(localStorage.getItem(entry.setting) || "").trim();
+        document.getElementById(entry.input).value = saved && saved !== entry.fallback ? saved : "";
+      }
 
       // Agentic function checkboxes
       document.getElementById("agentSearchCheckbox").checked = localStorage.getItem("agentSearch") === "true";
@@ -11752,6 +12358,18 @@ JSON array:` }],
 
       const hostname = document.getElementById("customHostname").value.trim();
       localStorage.setItem("ollamaEndpoint", hostname);
+      localStorage.setItem("enterKey", document.getElementById("enterKeySelect").value === "newline" ? "newline" : "send");
+      applyEnterKeyPlaceholder();
+      for (const entry of Object.values(CLOUD_MODELS)) {
+        const typed = document.getElementById(entry.input).value.trim();
+        const model = cleanCloudModelName(typed);
+        if (typed && !model) {
+          alert(`"${typed.slice(0, 60)}" does not look like a model name, so the ${entry.service} model was left unchanged.`);
+          continue;
+        }
+        if (!model || model === entry.fallback) localStorage.removeItem(entry.setting);
+        else localStorage.setItem(entry.setting, model);
+      }
 
       updateCustomEndpoints(hostname);
       
@@ -12151,9 +12769,24 @@ JSON array:` }],
       }
     }, true); // Use capture phase to intercept before browser
 
-    // Enter to send (without shift)
+    // Enter sends unless Settings says Enter adds a new line. Ctrl/Cmd+Enter
+    // always sends and Shift+Enter always adds a new line.
+    function applyEnterKeyPlaceholder() {
+      const input = document.getElementById("userInput");
+      if (!input) return;
+      input.placeholder = localStorage.getItem("enterKey") === "newline"
+        ? "Type your message... (Enter adds a new line)"
+        : "Type your message... (Shift+Enter for a new line)";
+    }
+    applyEnterKeyPlaceholder();
+
+    function enterKeySends(e) {
+      if (e.key !== "Enter" || e.isComposing || e.shiftKey || e.altKey) return false;
+      if (e.ctrlKey || e.metaKey) return true;
+      return localStorage.getItem("enterKey") !== "newline";
+    }
     document.getElementById("userInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      if (enterKeySends(e)) {
         e.preventDefault();
         sendMessage();
       }
@@ -12161,6 +12794,7 @@ JSON array:` }],
 
     // Auto-resize textarea
     document.getElementById("userInput").addEventListener("input", function() {
+      rememberDraft(currentThreadId, this.value);
       this.style.height = "auto";
       this.style.height = Math.min(this.scrollHeight, 200) + "px";
       updateTokenDisplay({ inputOnly: true });
@@ -12676,11 +13310,19 @@ JSON array:` }],
         }
 
         // Load threads immediately after DB is ready — do not block on network calls
-        const threadKeys = await storeRequest("threads", "readonly", store => store.getAllKeys());
-        // Open the first thread, creating one on a fresh install.
-        currentThreadId = threadKeys.length ? threadKeys[0] : await addThread({ name: "General", systemPrompt: "" });
+        // Open the thread used last, or the most recently active one, creating
+        // one on a fresh install.
+        const startThreads = (await listThreads()).filter(thread => !thread.unreadable);
+        const lastThreadId = Number(localStorage.getItem("lastThreadId"));
+        currentThreadId = startThreads.find(thread => thread.id === lastThreadId)?.id
+          ?? startThreads[0]?.id
+          ?? await addThread({ name: "General", systemPrompt: "", lastActivity: Date.now() });
+        rememberCurrentThread();
         loadThreads();
         loadMessages();
+        renderDocumentWorkspace();
+        loadThreadParams(currentThreadId);
+        restoreDraft(currentThreadId);
 
         // Restore sidebar / input collapsed states
         if (localStorage.getItem("sidebarHidden") === "true") {
