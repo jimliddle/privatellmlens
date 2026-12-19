@@ -5419,7 +5419,7 @@ function loadVerifiedTransformers() {
       } catch (_) {
         if (poll !== ollamaPollSequence || endpoint !== OLLAMA_ENDPOINT) return false;
         const state = promptCacheStates.get(endpoint);
-        if (state) state.last = null;
+        if (state) stateUncertain(state);
         ollamaRunningAt = 0;
         // Ollama could not be asked, so make no claim from an old answer.
         ollamaRunning.clear();
@@ -5583,7 +5583,8 @@ function loadVerifiedTransformers() {
         if (endpoint && url !== endpoint) continue;
         state.last = null;
         for (const ticket of state.active) ticket.eligible = false;
-        promptCacheStates.delete(url);
+        // Retain active tickets so settings changes cannot hide overlap.
+        if (!state.active.size) promptCacheStates.delete(url);
       }
     }
     function promptDescriptor(body) {
@@ -5607,7 +5608,7 @@ function loadVerifiedTransformers() {
       let state = promptCacheStates.get(endpoint);
       if (!state) { state = { last: null, active: new Set() }; promptCacheStates.set(endpoint, state); }
       const descriptor = promptDescriptor(body);
-      const ticket = { endpoint, state, descriptor, signal, eligible: !!descriptor && state.active.size === 0 };
+      const ticket = { endpoint, state, descriptor, signal, eligible: !!descriptor && state.active.size === 0 && !(state.uncertainUntil > Date.now()) };
       // Even a failed call may have changed the server cache. Concurrent
       // requests have ambiguous ordering, so neither may publish a hint.
       for (const other of state.active) other.eligible = false;
@@ -5620,10 +5621,16 @@ function loadVerifiedTransformers() {
     function finishPromptRequest(ticket, success) {
       if (!ticket || !ticket.state.active.delete(ticket)) return;
       ticket.signal?.removeEventListener("abort", ticket.onAbort);
+      if (!success) stateUncertain(ticket.state);
       if (success && ticket.eligible && !ticket.signal?.aborted &&
           promptCacheStates.get(ticket.endpoint) === ticket.state && ticket.state.active.size === 0) {
         ticket.state.last = { ...ticket.descriptor, at: Date.now() };
       }
+    }
+    function stateUncertain(state) {
+      state.last = null;
+      state.uncertainUntil = Date.now() + PROMPT_HINT_TTL;
+      for (const other of state.active) other.eligible = false;
     }
     async function trackPromptResponse(response, ticket, stream) {
       if (!response.ok) { finishPromptRequest(ticket, false); return response; }
@@ -5638,7 +5645,7 @@ function loadVerifiedTransformers() {
       const candidate = promptDescriptor({ model: modelValue, messages, stream: true, options: { num_ctx: context } });
       const state = promptCacheStates.get(modelEndpoint(modelValue));
       const previous = state?.last;
-      if (!candidate || !previous || state.active.size || previous.key !== candidate.key ||
+      if (!candidate || !previous || state.active.size || state.uncertainUntil > Date.now() || previous.key !== candidate.key ||
           Date.now() - previous.at > PROMPT_HINT_TTL) return 0;
       let chars = 0;
       for (let i = 0; i < messages.length && i < previous.messages.length; i++) {
@@ -5751,7 +5758,9 @@ function loadVerifiedTransformers() {
     function describePromptReuse(cost, stats) {
       if (!cost || !stats || !cost.readSpeed || !Number.isFinite(stats.promptSeconds) || cost.reusedTokens < 200) return null;
       const readTokens = Math.min(cost.totalTokens, stats.promptSeconds * cost.readSpeed);
-      const reused = Math.min(cost.reusedTokens, cost.totalTokens - readTokens);
+      const reused = Number.isFinite(stats.cachedTokens)
+        ? Math.min(cost.reusedTokens, stats.cachedTokens)
+        : Math.min(cost.reusedTokens, cost.totalTokens - readTokens);
       if (reused < 200 || reused < cost.totalTokens * 0.2) return null;
       return { newTokens: Math.round(cost.totalTokens - reused), reusedTokens: Math.round(reused) };
     }
