@@ -92,6 +92,7 @@ test('attachment names cannot create markup or execute handlers', async ({ page,
 
 test('PDF import keeps text, page citations and the source passage viewer', async ({ page, context }) => {
   await routeApp(context); await openApp(page);
+  await page.evaluate(() => localStorage.setItem('longWaitMinutes', '0'));
   await page.locator('#chatContextSelection').selectOption('32768');
   await page.locator('#fileInput').setInputFiles(path.join(root, '.test-assets/tracemonkey.pdf'));
   await page.locator('#userInput').fill('Summarise the paper'); await page.locator('#sendButton').click();
@@ -391,6 +392,7 @@ test.describe('waiting on a phone', () => {
       return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/x-ndjson', body: JSON.stringify({ message: { content: 'Done waiting.' } }) + '\n' + JSON.stringify({ done: true }) + '\n' });
     });
     await openApp(page);
+  await page.evaluate(() => localStorage.setItem('longWaitMinutes', '0'));
     // A PDF, because reading one used to hide the Cancel bar for the rest of the request.
     await page.locator('#fileInput').setInputFiles(path.join(root, '.test-assets/tracemonkey.pdf'));
     await page.evaluate(() => { document.getElementById('documentStrategySelection').value = 'retrieval'; });
