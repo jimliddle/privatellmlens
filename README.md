@@ -1,6 +1,6 @@
 # PrivateLLMLens
 
-Current release: **2.8.0**
+Current release: **2.8.1**
 
 PrivateLLMLens is a single file browser interface for local Ollama, llama.cpp and optional in browser WebGPU models. It is deliberately a single page for portability and ease of use, and it works on desktop and on Android with Termux. There is no application server: the page talks straight to your model server.
 
@@ -325,17 +325,17 @@ Beside the model list, and as a chip under the prompt box on a phone, the app sh
 
 ### Token figures
 
-Under each reply the app shows what the model server reported: how many tokens it read and wrote, and the speed of each, for example "read 5,012 tokens at 4.9/s · wrote 312 at 3.1/s". When most of the prompt was already read, it shows that instead, for example "read about 200 new tokens in 40s · reused about 4,800". The app remembers these speeds for each model and uses them for the estimate above. Nothing is guessed from the type of device, so the same page gives the right picture on a phone and on a desktop.
+Under each reply the app shows what the model server reported: how many tokens it read and wrote, and the speed of each, for example "read 5,012 tokens at 4.9/s · wrote 312 at 3.1/s". When timing suggests reuse, it labels it as possible reuse. When llama.cpp reports cached tokens, it displays that server figure separately. Speeds are scoped to endpoint, model and context size; old estimates are discarded. Warm or uncertain observations cannot inflate the reading rate. Nothing is guessed from the type of device, so the same page gives the right picture on a phone and on a desktop.
 
 ### Before a long wait
 
-Once the app knows how fast a model reads on your machine, it works out how long a prompt will take before sending it. If that is longer than you allow (two minutes unless you change it), the reply bubble says so, for example "This will take about 17 min before the reply starts", and offers:
+Once the app knows how fast a model reads on your machine, it estimates how long the full prompt will take before sending it, without assuming the server retained its cache. A recent successful matching prompt may show a faster possible alternative; the server can still evict it. If that is longer than you allow (two minutes unless you change it), the reply bubble says so, for example "Without cache reuse, the estimated wait before the reply starts is about 17 min", and offers:
 
 - **Send anyway.**
 - **Send fewer passages**, when documents are part of the prompt. The app sends only the sections most relevant to your question, and the reply is marked "fewer, to cut the wait". Details outside those sections can be missed, which is why this is never done without asking.
 - **Cancel.**
 
-Change the limit, or turn this off, in **Settings → While generating → Ask before a wait longer than**. It is never asked before a model's first reply, because there is no measured speed yet.
+Change the limit, or turn this off, in **Settings → While generating → Ask before a wait longer than**. Large prompts (about 4,000 tokens or more) can also warn when measured speed is unknown. The app keeps speculative hints in memory only, clears them on failures, cancellation, overlap and context changes, and never disables server caching. Ollama uses a recent /api/ps status; llama.cpp uses its optional read-only /props context and a single slot for hints. Neither proves that the KV cache is present.
 
 Two settings help with long answers, mainly on phones. Both are in **Settings → While generating**.
 
@@ -485,3 +485,22 @@ A fuller list of features is in [`corefunctionality.md`](corefunctionality.md).
 PrivateLLMLens is released under the BSD 3-Clause licence. See [`LICENSE`](LICENSE). The licences of the built-in libraries are in the `third party licenses` folder.
 
 Issues, pull requests and suggestions are welcome. If a change touches security, please keep in mind that the app is one file and that the page can read the user's chats, documents and unlocked API keys.
+
+### Local prompt-cache timing validation
+
+The dependency-free regression suite runs with Node 22+:
+
+```sh
+node --test tests/cache-estimates.test.cjs
+```
+
+For real timing measurements, start an existing local Ollama or llama.cpp server with an installed model, then run (replace the model name):
+
+```sh
+node tools/cache-timing.cjs --backend ollama --model qwen3:4b --context 8192 --next-context 16384
+node tools/cache-timing.cjs --backend llama --model qwen3-4b-gpu
+```
+
+The harness uses the app's actual transport and estimator, sends synthetic documents only, and records JSON lines with HTTP-header, first thinking/content, first answer, total and server-reported prompt timings. It compares a unique prefix with a matching follow-up, an invalid request and recovery, cancellation and recovery, and (for Ollama) a context change. It may reload an Ollama model when changing context, so run on an idle server. For llama.cpp repeat the run after restarting the server with a different `--ctx-size` and one slot (`--parallel 1`); the app obtains the actual slot context via `/props` when available. Use `--rows` to fit your model's context and `--timeout-ms` to allow longer CPU waits. Neither server nor model is installed by the harness.
+
+A faster repeat is not by itself proof of cache reuse. Check server-reported prompt duration, evaluated tokens and explicit cached tokens (where exposed). A failed or cancelled request and a context change must never produce a discounted warning. The harness returns nonzero if the server cannot be reached, a trial fails unexpectedly, cancellation or rejection is not observed, or an invalidated hint is reported; it does not impose an arbitrary speedup threshold.

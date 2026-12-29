@@ -1066,13 +1066,13 @@ test('token counts and speeds reported by the server are shown, saved and rememb
   const speed = normalize(app.run('getModelSpeed("test-chat")'));
   assert(Math.abs(speed.read - 4.9) < 0.01 && Math.abs(speed.write - 3.1) < 0.01);
   // Later runs are averaged in; a tiny prompt does not change the reading speed.
-  app.run('rememberModelSpeed("test-chat", { promptTokens: 4000, promptSeconds: 400, outputTokens: 10, outputSeconds: 1 })');
+  app.run('rememberModelSpeed("test-chat", { promptTokens: 4000, promptSeconds: 400, outputTokens: 10, outputSeconds: 1, cachedTokens: 0 })');
   assert(Math.abs(normalize(app.run('getModelSpeed("test-chat")')).read - 7.45) < 0.01);
   app.run('rememberModelSpeed("test-chat", { promptTokens: 30, promptSeconds: 0.01 })');
   assert(Math.abs(normalize(app.run('getModelSpeed("test-chat")')).read - 7.45) < 0.01);
   assert.equal(app.run('getModelSpeed("another-model")'), null);
   // The real count corrects the app's rough estimate for later prompts to the same model.
-  app.run('rememberModelSpeed("ratio-model", { promptTokens: 2800, promptSeconds: 2 }, 3500)');
+  app.run('rememberModelSpeed("ratio-model", { promptTokens: 2800, promptSeconds: 2, cachedTokens: 0 }, 3500)');
   assert(Math.abs(normalize(app.run('getModelSpeed("ratio-model")')).tokenRatio - 0.8) < 0.001);
   app.window.ratioPlaceholder = app.document.createElement('div');
   app.document.body.appendChild(app.window.ratioPlaceholder);
@@ -1087,7 +1087,7 @@ test('token counts and speeds reported by the server are shown, saved and rememb
   assert.equal(translated.message.thinking, 'hmm');
   assert.deepEqual(normalize(app.run('readGenerationStats(openAIChunkToOllama(chunk))')), { promptTokens: 900, promptSeconds: 4.5, outputTokens: 60, outputSeconds: 3 });
   app.window.chunk = { choices: [], usage: { prompt_tokens: 700, completion_tokens: 40 } };
-  assert.deepEqual(normalize(app.run('readGenerationStats(openAIChunkToOllama(chunk))')), { promptTokens: 700, outputTokens: 40 });
+  assert.deepEqual(normalize(app.run('readGenerationStats(openAIChunkToOllama(chunk))')), { totalPromptTokens: 700, outputTokens: 40 });
 });
 
 test('the waiting line gives the prompt size, the expected time and where the model runs', async t => {
@@ -1105,7 +1105,7 @@ test('the waiting line gives the prompt size, the expected time and where the mo
   assert.equal(text(), 'Waiting for the model | about 5,000 tokens');
   app.run('stopWait()');
   // A measured speed gives an estimate; Ollama says the model is not in memory yet.
-  app.run('rememberModelSpeed("gemma4-e4b-32k:latest", { promptTokens: 5000, promptSeconds: 1000 })');
+  app.run('rememberModelSpeed("gemma4-e4b-32k:latest", { promptTokens: 5000, promptSeconds: 1000, cachedTokens: 0 })');
   running = [];
   app.run('stopWait = startModelWaitStatus(waitPlaceholder, "gemma4-e4b-32k:latest", waitMessages)');
   await settle();
@@ -1119,7 +1119,8 @@ test('the waiting line gives the prompt size, the expected time and where the mo
   assert.equal(text(), "Reading your prompt | about 5,000 tokens · about 17 min at this model's usual speed · Ollama · processor");
   app.run('stopWait()');
   // The same prompt on a fast GPU server.
-  app.run('rememberModelSpeed(LLAMA_CPP_MODEL_PREFIX + "gemma4-e4b-gpu", { promptTokens: 5000, promptSeconds: 25 })');
+  app.run('llamaContext = { model: LLAMA_CPP_MODEL_PREFIX + "gemma4-e4b-gpu", context: 8192, slots: 1, at: Date.now() }');
+  app.run('rememberModelSpeed(LLAMA_CPP_MODEL_PREFIX + "gemma4-e4b-gpu", { promptTokens: 5000, promptSeconds: 25, cachedTokens: 0 })');
   app.run('stopWait = startModelWaitStatus(waitPlaceholder, LLAMA_CPP_MODEL_PREFIX + "gemma4-e4b-gpu", waitMessages)');
   assert.equal(text(), "Reading your prompt | about 5,000 tokens · about 25s at this model's usual speed · GPU server");
   app.run('stopWait()');
@@ -1177,7 +1178,7 @@ function chatServer(app, options = {}) {
   const calls = [];
   app.window.fetch = async (url, init = {}) => {
     const path = new URL(String(url)).pathname;
-    if (path === '/api/ps') return Response.json({ models: options.loaded === false ? [] : [{ name: 'test-chat', size: 5e9, size_vram: options.gpu ? 5e9 : 0 }] });
+    if (path === '/api/ps') return Response.json({ models: options.loaded === false ? [] : [{ name: 'test-chat', size: 5e9, size_vram: options.gpu ? 5e9 : 0, context_length: Number(app.window.localStorage.getItem('modelContext') || 16384) }] });
     if (path !== '/api/chat') return Response.json({ models: [], data: [] });
     const body = JSON.parse(init.body);
     calls.push(body);
@@ -1217,6 +1218,7 @@ test('a document sent whole sits at the start of the prompt, so the next questio
   const last = second.messages.at(-1).content;
   assert(last.includes('The user prefers short answers') && last.endsWith('== QUESTION ==\nAnd what animal is it?'));
   // The app expects most of the second prompt to be read already.
+  await app.run('refreshOllamaRunning()');
   const cost = normalize(app.run(`estimatePromptCost("test-chat", ${JSON.stringify(second.messages)})`));
   assert(cost.reusedTokens > cost.newTokens * 3, JSON.stringify(cost));
 });
@@ -1246,20 +1248,21 @@ test('passages picked for one question go in the final turn, after the conversat
   assert.equal(app.run('composeUserTurn("Q", [])'), 'Q');
 });
 
-test('the estimate counts only text the server has not read, and assumes nothing once a model is unloaded', async t => {
+test('the estimate gives a speculative warm alternative but warns from the full prompt, and assumes nothing once unloaded', async t => {
   const app = createApp(); t.after(app.close); await app.boot();
-  app.run('rememberModelSpeed("test-chat", { promptTokens: 4000, promptSeconds: 800 }, 4000)');
-  app.window.fetch = async () => Response.json({ models: [{ name: 'test-chat', size: 5e9, size_vram: 0 }] });
+  app.run('rememberModelSpeed("test-chat", { promptTokens: 4000, promptSeconds: 800, cachedTokens: 0 }, 4000)');
+  app.window.fetch = async url => String(url).endsWith('/api/chat') ? ndjsonResponse([{message:{content:'answer'}},{done:true}]) : Response.json({ models: [{ name: 'test-chat', size: 5e9, size_vram: 0, context_length: 16384 }] });
   await app.run('refreshOllamaRunning()');
   app.window.firstPrompt = [{ role: 'system', content: 'D'.repeat(20000) }, { role: 'user', content: 'first question' }];
   app.window.secondPrompt = [{ role: 'system', content: 'D'.repeat(20000) }, { role: 'user', content: 'first question' }, { role: 'assistant', content: 'answer' }, { role: 'user', content: 'Q'.repeat(400) }];
   let cold = normalize(app.run('estimatePromptCost("test-chat", secondPrompt)'));
   assert.equal(cold.reusedTokens, 0);
   assert(Math.abs(cold.seconds - cold.totalTokens / 5) < 1);
-  app.run('recordSentPrompt("test-chat", firstPrompt)');
+  await app.run('(async () => readOllamaStream(await fetchOllamaChat({requestContext:null,method:"POST",body:JSON.stringify({model:"test-chat",stream:true,messages:firstPrompt,options:getOllamaOptions()})}),()=>{},null))()');
   const warm = normalize(app.run('estimatePromptCost("test-chat", secondPrompt)'));
-  assert(warm.reusedTokens > 5000 && warm.newTokens < 150, JSON.stringify(warm));
-  assert(warm.seconds < 30);
+  assert(warm.reusedTokens > 4700 && warm.newTokens < 350, JSON.stringify(warm));
+  assert(warm.warmSeconds < 70);
+  assert.equal(warm.seconds, cold.seconds);
   // Ollama says the model is not in memory: whatever it read is gone, and loading adds time.
   app.run('rememberModelSpeed("test-chat", { loadSeconds: 40 })');
   app.window.fetch = async () => Response.json({ models: [] });
@@ -1278,12 +1281,29 @@ test('reuse is judged from reading time, and reading speed is learned only from 
     assert.deepEqual(reuse, { newTokens: 200, reusedTokens: 4800 });
   }
   assert.equal(app.run('describePromptReuse(costFixture, { promptTokens: 5000, promptSeconds: 990 })'), null, 'no reuse when the whole prompt was read');
-  assert.equal(app.run('formatGenerationStats({ promptTokens: 5000, promptSeconds: 40, newTokens: 200, reusedTokens: 4800, outputTokens: 30, outputSeconds: 10 })'), 'read about 200 new tokens in 40s · reused about 4,800 · wrote 30 at 3.0/s');
-  app.run('rememberModelSpeed("speed-model", { promptTokens: 1000, promptSeconds: 200 }, 1000)');
+  assert.equal(app.run('formatGenerationStats({ promptTokens: 5000, promptSeconds: 40, newTokens: 200, reusedTokens: 4800, outputTokens: 30, outputSeconds: 10 })'), 'read about 200 new tokens in 40s · possible reuse of about 4,800 · wrote 30 at 3.0/s');
+  app.run('rememberModelSpeed("speed-model", { promptTokens: 1000, promptSeconds: 200, cachedTokens: 0 }, 1000)');
   app.run('rememberModelSpeed("speed-model", { promptTokens: 5000, promptSeconds: 2 }, 5000, true)');
   const speed = normalize(app.run('getModelSpeed("speed-model")'));
   assert.equal(speed.read, 5, 'a mostly reused prompt does not make the model look faster');
   assert.equal(speed.tokenRatio, 1);
+});
+
+test('an uncalibrated large prompt still warns and does not send until approved', async t => {
+  const app = createApp(); t.after(app.close); await app.boot();
+  quietSettings(app);
+  app.window.localStorage.setItem('useMemories', 'false');
+  const calls = chatServer(app);
+  app.document.getElementById('userInput').value = 'x'.repeat(17000);
+  const sending = app.run('sendMessage()');
+  let box;
+  for (let i = 0; i < 200 && !(box = app.document.querySelector('.long-wait-prompt')); i++) await settle();
+  assert(box);
+  assert.match(box.textContent, /Reading speed is not yet known/);
+  assert.equal(calls.length, 0);
+  box.querySelector('button').click();
+  await sending;
+  assert.equal(calls.length, 1);
 });
 
 test('a long expected wait is put to the user first', async t => {
@@ -1293,16 +1313,16 @@ test('a long expected wait is put to the user first', async t => {
   const calls = chatServer(app);
   const bubble = () => [...app.document.querySelectorAll('.assistant-message')].pop();
   const waitForQuestion = async () => { for (let i = 0; i < 200 && !bubble()?.querySelector('.long-wait-prompt'); i++) await settle(); return bubble().querySelector('.long-wait-prompt'); };
-  // No speed measured yet: never asks.
+  // No speed measured yet: a small prompt does not ask.
   await ask(app, 'x'.repeat(8000));
   assert.equal(calls.length, 1);
   // At 5 tokens a second, 2,000 tokens is over the 2-minute default.
-  app.run('rememberModelSpeed("test-chat", { promptTokens: 1000, promptSeconds: 200 }, 1000)');
-  app.run('lastSentPrompts.clear()');
+  app.run('rememberModelSpeed("test-chat", { promptTokens: 1000, promptSeconds: 200, cachedTokens: 0 }, 1000)');
+  app.run('invalidatePromptHints()');
   app.document.getElementById('userInput').value = 'y'.repeat(8000);
   let sending = app.run('sendMessage()');
   let box = await waitForQuestion();
-  assert.match(box.textContent, /This will take about \d+ min before the reply starts: about [\d,]+ tokens to read at about 5\.0\/s on Ollama · processor\./);
+  assert.match(box.textContent, /Without cache reuse, the estimated wait before the reply starts is about \d+ min: about [\d,]+ tokens at 5\.0\/s on Ollama · processor\./);
   assert(box.textContent.includes('running on the processor only'));
   assert.deepEqual([...box.querySelectorAll('button')].map(button => button.textContent), ['Send anyway', 'Cancel'], 'no documents, so nothing to shorten');
   assert.equal(calls.length, 1, 'nothing is sent while the question is open');
@@ -1310,7 +1330,7 @@ test('a long expected wait is put to the user first', async t => {
   await sending;
   assert.equal(calls.length, 2);
   // Cancel stops the request.
-  app.run('lastSentPrompts.clear()');
+  app.run('invalidatePromptHints()');
   app.document.getElementById('userInput').value = 'z'.repeat(8000);
   sending = app.run('sendMessage()');
   box = await waitForQuestion();
@@ -1320,7 +1340,7 @@ test('a long expected wait is put to the user first', async t => {
   assert(bubble().textContent.includes('cancelled'));
   // "Never ask" turns it off.
   app.window.localStorage.setItem('longWaitMinutes', '0');
-  app.run('lastSentPrompts.clear()');
+  app.run('invalidatePromptHints()');
   await ask(app, 'w'.repeat(8000));
   assert.equal(calls.length, 3);
 });
@@ -1333,7 +1353,7 @@ test('"Send fewer passages" swaps the whole document for the most relevant secti
   await addTextDocument(app, 'Handbook.txt', text);
   app.run('documentEmbeddingsDisabledForSession = true');
   const calls = chatServer(app);
-  app.run('rememberModelSpeed("test-chat", { promptTokens: 1000, promptSeconds: 200 }, 1000)');
+  app.run('rememberModelSpeed("test-chat", { promptTokens: 1000, promptSeconds: 200, cachedTokens: 0 }, 1000)');
   app.document.getElementById('userInput').value = 'When does the okapi enclosure reopen?';
   const sending = app.run('sendMessage()');
   const bubble = () => [...app.document.querySelectorAll('.assistant-message')].pop();
