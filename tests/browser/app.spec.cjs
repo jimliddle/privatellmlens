@@ -21,7 +21,7 @@ async function routeApp(context, chatHandler) {
       if (body.tools) return json({ message: { content: '', tool_calls: [{ function: { name: 'calculate', arguments: { expression: '2+2' } } }] } });
       if (!body.stream) return json({ message: { content: 'The answer is 4.' }, choices: [{ message: { content: 'The answer is 4.' } }] });
       const text = 'A synthetic answer with preserved local functionality.';
-      const output = url.pathname === '/api/chat' ? JSON.stringify({ message: { content: text } }) + '\n' + JSON.stringify({ done: true }) + '\n' : 'data: ' + JSON.stringify({ choices: [{ delta: { content: text } }] }) + '\n\ndata: [DONE]\n\n';
+      const output = url.pathname === '/api/chat' ? JSON.stringify({ message: { content: text } }) + '\n' + JSON.stringify({ done: true }) + '\n' : 'data: ' + JSON.stringify({ choices: [{ delta: { content: text } }] }) + '\n\ndata: ' + JSON.stringify({ choices: [{ delta: {}, finish_reason: "stop" }] }) + '\n\ndata: [DONE]\n\n';
       return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: url.pathname === '/api/chat' ? 'application/x-ndjson' : 'text/event-stream', body: output });
     }
     if (url.hostname === '127.0.0.1' && url.port === '18767') return route.continue();
@@ -92,6 +92,7 @@ test('attachment names cannot create markup or execute handlers', async ({ page,
 
 test('PDF import keeps text, page citations and the source passage viewer', async ({ page, context }) => {
   await routeApp(context); await openApp(page);
+  await page.evaluate(() => localStorage.setItem('longWaitMinutes', '0'));
   await page.locator('#chatContextSelection').selectOption('32768');
   await page.locator('#fileInput').setInputFiles(path.join(root, '.test-assets/tracemonkey.pdf'));
   await page.locator('#userInput').fill('Summarise the paper'); await page.locator('#sendButton').click();
@@ -391,6 +392,7 @@ test.describe('waiting on a phone', () => {
       return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/x-ndjson', body: JSON.stringify({ message: { content: 'Done waiting.' } }) + '\n' + JSON.stringify({ done: true }) + '\n' });
     });
     await openApp(page);
+  await page.evaluate(() => localStorage.setItem('longWaitMinutes', '0'));
     // A PDF, because reading one used to hide the Cancel bar for the rest of the request.
     await page.locator('#fileInput').setInputFiles(path.join(root, '.test-assets/tracemonkey.pdf'));
     await page.evaluate(() => { document.getElementById('documentStrategySelection').value = 'retrieval'; });
@@ -431,7 +433,7 @@ for (const layout of [{ name: 'desktop', viewport: { width: 1280, height: 800 } 
         return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/x-ndjson', body: lines.map(line => JSON.stringify(line)).join('\n') + '\n' });
       });
       await context.route('**/api/ps', route => route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ models: [{ name: 'test-chat', size: 5e9, size_vram: 0, context_length: 16384 }] }) }));
-      await context.addInitScript(() => { localStorage.setItem('modelSpeeds', JSON.stringify({ 'http://localhost:11434/api/chat|test-chat': { read: 5, write: 3, at: 1 } })); localStorage.setItem('longWaitMinutes', '0'); });
+      await context.addInitScript(() => { localStorage.setItem('modelSpeeds', JSON.stringify({ [JSON.stringify(["v2","http://localhost:11434/api/chat","test-chat",16384])]: { read: 5, write: 3, at: 1 } })); localStorage.setItem('longWaitMinutes', '0'); });
       await openApp(page);
       // Where the model runs is on screen without opening anything.
       const where = layout.name === 'phone' ? page.locator('#mobileBackendChip') : page.locator('#modelBackendInfo');
@@ -468,7 +470,7 @@ for (const layout of [{ name: 'desktop', viewport: { width: 1280, height: 800 } 
       });
       await context.route('**/api/ps', route => route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: JSON.stringify({ models: [{ name: 'test-chat', size: 5e9, size_vram: 0 }] }) }));
       // A model measured at 5 tokens a second on this machine.
-      await context.addInitScript(() => localStorage.setItem('modelSpeeds', JSON.stringify({ 'http://localhost:11434/api/chat|test-chat': { read: 5, write: 3, at: 1 } })));
+      await context.addInitScript(() => localStorage.setItem('modelSpeeds', JSON.stringify({ [JSON.stringify(["v2","http://localhost:11434/api/chat","test-chat",16384])]: { read: 5, write: 3, at: 1 } })));
       await openApp(page);
       await page.evaluate(() => { documentEmbeddingsDisabledForSession = true; });
       await page.locator('#fileInput').setInputFiles(path.join(root, '.test-assets/tracemonkey.pdf'));
@@ -481,7 +483,7 @@ for (const layout of [{ name: 'desktop', viewport: { width: 1280, height: 800 } 
       await page.locator('#sendButton').click();
       const question = page.locator('.assistant-message .long-wait-prompt');
       await expect(question).toBeVisible();
-      await expect(question).toContainText(/This will take about [\d.]+ (min|hours) before the reply starts/);
+      await expect(question).toContainText(/Without cache reuse, the estimated wait before the reply starts is about [\d.]+ (min|hours)/);
       expect(bodies.length).toBe(0);
       const fewer = question.getByRole('button', { name: 'Send fewer passages' });
       const box = await fewer.boundingBox();

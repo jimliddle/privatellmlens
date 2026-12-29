@@ -19,10 +19,11 @@ function createApp(fetchImpl, options = {}) {
     ResizeObserver: class { observe() {} disconnect() {} },
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
     alert() {}, confirm: () => true,
-    fetch: fetchImpl || (async url => {
+    fetch: fetchImpl || (async (url, init = {}) => {
       if (String(url).endsWith('/api/tags')) return Response.json({ models: [{ name: 'test-chat', capabilities: ['completion'], size: 1000 }] });
       if (String(url).endsWith('/api/show')) return Response.json({ capabilities: ['completion'] });
       if (String(url).endsWith('/v1/models')) return Response.json({ data: [] });
+      if (String(url).endsWith('/api/chat') && init.body && JSON.parse(init.body).stream) return new Response(JSON.stringify({ message: { content: 'Synthetic answer' } }) + '\n' + JSON.stringify({ done: true }) + '\n');
       return Response.json({ message: { content: 'Synthetic answer' }, choices: [{ message: { content: 'Synthetic answer' } }] });
     })
   });
