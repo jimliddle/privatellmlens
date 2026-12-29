@@ -291,7 +291,7 @@ test('Regenerate and Answer Now run the full Send pipeline', async t => {
   app.window.fetch = async (url, options) => {
     if (!String(url).endsWith('/api/chat')) return Response.json({ models: [], data: [] });
     calls.push(JSON.parse(options.body));
-    return Response.json({ message: { content: '<think>private reasoning</think>Answer ' + calls.length } });
+    return ndjsonResponse([{ message: { content: '<think>private reasoning</think>Answer ' + calls.length } }, { done: true }]);
   };
   app.document.getElementById('userInput').value = 'What units should I use, Jim asks?';
   await app.run('sendMessage()');
@@ -541,7 +541,7 @@ const asText = value => JSON.stringify(value, (_key, item) => item instanceof Ar
 test('messages and thread details are encrypted at rest and still fully usable', async t => {
   const app = createApp(); t.after(app.close); await app.boot();
   for (const name of ['autoTitle', 'suggestedFollowUps', 'autoFactCheck', 'learnMemories']) app.window.localStorage.setItem(name, 'false');
-  app.window.fetch = async url => String(url).endsWith('/api/chat') ? Response.json({ message: { content: 'The launch code is PELICAN-7.' } }) : Response.json({ models: [], data: [] });
+  app.window.fetch = async url => String(url).endsWith('/api/chat') ? ndjsonResponse([{ message: { content: 'The launch code is PELICAN-7.' } }, { done: true }]) : Response.json({ models: [], data: [] });
   app.document.getElementById('userInput').value = 'Remember the ZANZIBAR project budget';
   await app.run('sendMessage()');
   await app.run('updateThread(currentThreadId, thread => { thread.name = "Secret roadmap"; thread.systemPrompt = "Be terse about MARMALADE"; })');
@@ -757,7 +757,7 @@ test('a background completion alert carries no message text and stays silent in 
   let hidden = false;
   Object.defineProperty(app.document, 'hidden', { configurable: true, get: () => hidden });
   app.document.hasFocus = () => !hidden;
-  app.window.fetch = async url => String(url).endsWith('/api/chat') ? Response.json({ message: { content: 'Confidential reply about OSPREY' } }) : Response.json({ models: [], data: [] });
+  app.window.fetch = async url => String(url).endsWith('/api/chat') ? ndjsonResponse([{ message: { content: 'Confidential reply about OSPREY' } }, { done: true }]) : Response.json({ models: [], data: [] });
   const send = async () => { app.document.getElementById('userInput').value = 'Confidential question about KESTREL'; await app.run('sendMessage()'); await settle(); };
   await send();
   assert.equal(shown.length, 0, 'off by default');
@@ -1226,6 +1226,7 @@ test('a document sent whole sits at the start of the prompt, so the next questio
 test('passages picked for one question go in the final turn, after the conversation summary', async t => {
   const app = createApp(); t.after(app.close); await app.boot();
   quietSettings(app);
+  app.window.localStorage.setItem('longWaitMinutes', '0');
   app.window.localStorage.setItem('useMemories', 'false');
   app.window.localStorage.setItem('modelContext', '8192');
   app.run('setModelContext("8192")');
@@ -1408,6 +1409,7 @@ test('an attached file is read as soon as it is attached and reused when sent', 
 test('a large file is indexed in advance, after any reply being written', async t => {
   const app = createApp(); t.after(app.close); await app.boot();
   quietSettings(app);
+  app.window.localStorage.setItem('longWaitMinutes', '0');
   const workers = fakeEmbeddingWorker(app);
   app.run('setModelContext("8192")');
   app.document.getElementById('documentStrategySelection').value = 'auto';
